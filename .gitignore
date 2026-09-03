@@ -1,0 +1,73 @@
+# =============================================
+# .gitignore para proyectos .NET / C#
+# =============================================
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+bin/
+obj/
+Debug/
+Release/
+*.dll
+*.pdb
+*.exe
+
+# Package Manager
+packages/
+*.nupkg
+
+# Entity Framework Migrations (solo sube las carpetas)
+[Mm]igrations/*.Designer.cs
+[Mm]igrations/*.cs
+!Migrations/InitialCreate.cs
+!Migrations/InitialCreate.Designer.cs
+!Migrations/FinancieroDbContextModelSnapshot.cs
+
+# Logs
+*.log
+logs/
+
+# Database files
+*.mdf
+*.ldf
+*.db
+*.sqlite
+
+# User secrets
+secrets.json
+appsettings.Development.json
+appsettings.Production.json
+
+# Environment files
+.env
+
+# Node modules (si usas npm)
+node_modules/
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Backup files
+*~
+*.bak
+
+# Test results
+TestResults/
+*.coverage
+*.trx
+
+# NuGet
+*.nupkg
+*.snupkg
