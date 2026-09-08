@@ -1,27 +1,70 @@
+using CapaDominio.Interfaces;
+using CapaServicios.Interfaces;
+using CapaServicios.Implementations;
+using CapaAplicacion.Services;
+using CapaPersistencia.Context;
+using CapaPersistencia.Repositories;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
+// =============================================
+// (Conexión a BD)
+// =============================================
+builder.Services.AddDbContext<FinancieroDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// =============================================
+// REGISTRAR REPOSITORIOS
+// =============================================
+builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
+
+// =============================================
+// REGISTRAR SERVICIOS
+// =============================================
+builder.Services.AddScoped<IClienteService, ClienteService>();
+
+// =============================================
+// REGISTRAR SERVICIOS DE APLICACIÓN 
+// =============================================
+builder.Services.AddScoped<ClienteAppService>();
+
+// =============================================
+// CONFIGURAR SESSION
+// =============================================
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
+// =============================================
+// AGREGAR MVC
+// =============================================
+builder.Services.AddControllersWithViews()
+    .AddRazorRuntimeCompilation();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// =============================================
+// MIDDLEWARE
+// =============================================
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
-
 app.UseRouting();
-
+app.UseSession();
 app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Cliente}/{action=Index}/{id?}");
 
 app.Run();

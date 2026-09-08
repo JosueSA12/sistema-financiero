@@ -1,6 +1,8 @@
+using CapaDominio.Entidades;
 using System;
+using System.Collections.Generic;
 
-namespace CapaDominio.Entities
+namespace CapaDominio.Entidades
 {
     public class Cliente
     {
@@ -23,5 +25,9 @@ namespace CapaDominio.Entities
         public DateTime ClienteFechaRegistro { get; set; }
         public DateTime? ClienteFechaModificacion { get; set; }
         public int? ClienteUsuarioModificacion { get; set; }
+
+        // Relaciones
+        public virtual Usuario? UsuarioModificador { get; set; }
+        public virtual ICollection<Prestamo> Prestamos { get; set; } = [];
     }
 }
