@@ -82,16 +82,19 @@ namespace CapaServicios.Implementations
                 if (!ValidarCamposObligatorios(cliente))
                     return (false, "RN-03: Todos los campos obligatorios deben estar completos");
 
-                // RN-02: Validar documento único (excluyendo el actual)
+                // RN-02: Validar documento único 
                 if (await ValidarDocumentoUnicoAsync(cliente.ClienteNumeroDocumento, cliente.ClienteId))
                     return (false, "RN-02: Ya existe otro cliente con ese número de documento");
 
-                // Asignar usuario modificador
+                // Asignar usuario y fecha de modificación
                 cliente.ClienteFechaModificacion = DateTime.Now;
                 cliente.ClienteUsuarioModificacion = usuarioId;
 
-                object value = await _clienteRepository.ModificarClienteAsync(cliente);
-                return (true, "Cliente modificado correctamente");
+                var ok = await _clienteRepository.ModificarClienteAsync(cliente);
+
+                return ok
+                    ? (true, "Cliente modificado correctamente")
+                    : (false, "No se pudo modificar el cliente");
             }
             catch (Exception ex)
             {
@@ -132,7 +135,7 @@ namespace CapaServicios.Implementations
         }
 
         // =============================================
-        // EXTRAS: Obtener cliente por ID
+        // Obtener cliente por ID
         // =============================================
         public async Task<Cliente?> GetClienteByIdAsync(int id)
         {
@@ -140,7 +143,7 @@ namespace CapaServicios.Implementations
         }
 
         // =============================================
-        // EXTRAS: Obtener cliente por documento
+        // Obtener cliente por documento
         // =============================================
         public async Task<Cliente?> GetClienteByDocumentoAsync(string numeroDocumento)
         {

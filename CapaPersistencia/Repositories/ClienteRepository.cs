@@ -24,8 +24,7 @@ namespace CapaPersistencia.Repositories
         {
             return await _context.Clientes
                 .Where(c => c.ClienteEstaActivo)
-                .OrderBy(c => c.ClienteApellidos)
-                .ThenBy(c => c.ClienteNombres)
+                .OrderByDescending(c => c.ClienteId) 
                 .ToListAsync();
         }
 
@@ -52,20 +51,25 @@ namespace CapaPersistencia.Repositories
         // CA-04: Modificar cliente
         public async Task<bool> ModificarClienteAsync(Cliente cliente)
         {
-            // Evitar conflicto de seguimiento: si ya hay una instancia con la misma key en el ChangeTracker,
-            // actualizamos sus valores en lugar de adjuntar una nueva instancia.
-            var trackedEntry = _context.ChangeTracker.Entries<Cliente>()
-                .FirstOrDefault(e => e.Entity.ClienteId == cliente.ClienteId);
+            var clienteDb = await _context.Clientes.FindAsync(cliente.ClienteId);
+            if (clienteDb == null) return false;
 
-            if (trackedEntry != null)
-            {
-                // Actualizar valores de la entidad ya rastreada
-                trackedEntry.CurrentValues.SetValues(cliente);
-            }
-            else
-            {
-                _context.Entry(cliente).State = EntityState.Modified;
-            }
+            clienteDb.ClienteTipoDocumento = cliente.ClienteTipoDocumento;
+            clienteDb.ClienteNumeroDocumento = cliente.ClienteNumeroDocumento;
+            clienteDb.ClienteNombres = cliente.ClienteNombres;
+            clienteDb.ClienteApellidos = cliente.ClienteApellidos;
+            clienteDb.ClienteFechaNacimiento = cliente.ClienteFechaNacimiento;
+            clienteDb.ClienteEstadoCivil = cliente.ClienteEstadoCivil;
+            clienteDb.ClienteDireccion = cliente.ClienteDireccion;
+            clienteDb.ClienteTelefono = cliente.ClienteTelefono;
+            clienteDb.ClienteCorreo = cliente.ClienteCorreo;
+            clienteDb.ClienteCondicionLaboral = cliente.ClienteCondicionLaboral;
+            clienteDb.ClienteNivelIngresos = cliente.ClienteNivelIngresos;
+            clienteDb.ClienteDatosConyuge = cliente.ClienteDatosConyuge;
+            clienteDb.ClienteReferencias = cliente.ClienteReferencias;
+            clienteDb.ClienteObservaciones = cliente.ClienteObservaciones;
+            clienteDb.ClienteFechaModificacion = DateTime.Now;
+            clienteDb.ClienteUsuarioModificacion = cliente.ClienteUsuarioModificacion;
 
             return await _context.SaveChangesAsync() > 0;
         }

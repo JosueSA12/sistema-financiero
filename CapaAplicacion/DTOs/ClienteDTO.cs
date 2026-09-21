@@ -10,6 +10,7 @@ namespace CapaAplicacion.DTOs
         public string ClienteNombres { get; set; } = string.Empty;
         public string ClienteApellidos { get; set; } = string.Empty;
         public DateTime ClienteFechaNacimiento { get; set; }
+        public int ClienteEdad { get; set; }
         public string ClienteEstadoCivil { get; set; } = string.Empty;
         public string ClienteDireccion { get; set; } = string.Empty;
         public string ClienteTelefono { get; set; } = string.Empty;

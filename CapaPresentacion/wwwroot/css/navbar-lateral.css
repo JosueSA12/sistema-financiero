@@ -1,0 +1,227 @@
+﻿/* ============================================
+   NAVBAR LATERAL CON EFECTO GOOEY
+   ============================================ */
+
+:root {
+    --navbar-border-radius: 10px;
+    --navbar-primary: #406ff3;
+    --navbar-primary-soft: rgba(64, 111, 243, 0.1);
+    --navbar-text: #6a778e;
+    --navbar-link-height: 3.5rem;
+    --navbar-link-width: 5.5rem;
+    --navbar-timing: 250ms;
+}
+
+body {
+    background: #eaeef6;
+    font-family: 'Open Sans', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* ============================================
+   NAVBAR LATERAL
+   ============================================ */
+.navbar-lateral {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    background: #fff;
+    border-radius: 10px;
+    padding: 1rem 0;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+    height: calc(100vh - 4rem);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    width: 5.5rem;
+}
+
+/* Logo */
+.navbar-lateral__logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.5rem;
+    color: var(--navbar-primary);
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    text-decoration: none;
+}
+
+    .navbar-lateral__logo:hover {
+        color: #2d54c9;
+    }
+
+/* Menú */
+.navbar-lateral__menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: relative;
+    flex: 1;
+}
+
+.navbar-lateral__item {
+    position: relative;
+}
+
+/* 🎯 El blob azul — ahora es un solo elemento que se mueve con JS */
+.navbar-lateral__blob {
+    position: absolute;
+    left: 1rem;
+    top: 0;
+    width: 3.5rem;
+    height: 3.5rem;
+    background: var(--navbar-primary);
+    border-radius: 17.5px;
+    opacity: 0;
+    z-index: 0;
+    transition: top 250ms cubic-bezier(1, 0.2, 0.1, 1.2), opacity 200ms ease;
+    pointer-events: none;
+}
+
+    .navbar-lateral__blob.visible {
+        opacity: 1;
+    }
+
+    .navbar-lateral__blob.animating {
+        animation: gooey 250ms 1;
+    }
+
+@keyframes gooey {
+    0% {
+        transform: scale(1, 1);
+    }
+
+    50% {
+        transform: scale(0.5, 1.5);
+    }
+
+    100% {
+        transform: scale(1, 1);
+    }
+}
+
+/* Links */
+.navbar-lateral__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.5rem;
+    width: 5.5rem;
+    color: var(--navbar-text);
+    text-decoration: none;
+    transition: 250ms ease all;
+    z-index: 1;
+}
+
+    .navbar-lateral__link i {
+        font-size: 1.25rem;
+        transition: color 250ms ease;
+    }
+
+    /* Link activo */
+    .navbar-lateral__link.active {
+        color: var(--navbar-primary);
+    }
+
+/* En hover el icono se pone blanco (encima del blob) */
+.navbar-lateral__item:hover .navbar-lateral__link i {
+    color: #fff;
+}
+
+/* Tooltip lateral */
+.navbar-lateral__tooltip {
+    position: absolute;
+    left: calc(100% + 0.75rem);
+    top: 50%;
+    transform: translate(-1rem, -50%);
+    opacity: 0;
+    pointer-events: none;
+    color: var(--navbar-primary);
+    background: #fff;
+    padding: 0.75rem 1rem;
+    border-radius: 17.5px;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 0.95rem;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+    transition: 250ms ease all;
+    z-index: 1001;
+}
+
+.navbar-lateral__item:hover .navbar-lateral__tooltip {
+    opacity: 1;
+    transform: translate(0, -50%);
+}
+
+/* ============================================
+   CONTENIDO PRINCIPAL
+   ============================================ */
+.main-content {
+    margin-left: 8rem;
+    padding: 1.5rem 2rem;
+    min-height: calc(100vh - 4rem);
+}
+
+footer.footer {
+    margin-left: 8rem;
+    padding: 1rem 2rem;
+    text-align: center;
+    color: #6c757d;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 768px) {
+    .navbar-lateral {
+        top: auto;
+        bottom: 1rem;
+        left: 1rem;
+        right: 1rem;
+        height: auto;
+        width: auto;
+        flex-direction: row;
+        padding: 0.5rem;
+    }
+
+    .navbar-lateral__logo {
+        display: none;
+    }
+
+    .navbar-lateral__menu {
+        display: flex;
+        flex-direction: row;
+        width: 100%;
+        justify-content: space-around;
+    }
+
+    .navbar-lateral__link {
+        width: 3rem;
+        height: 3rem;
+    }
+
+    .navbar-lateral__blob {
+        display: none;
+    }
+
+    .navbar-lateral__tooltip {
+        left: 50%;
+        top: -3rem;
+        transform: translate(-50%, 1rem);
+    }
+
+    .navbar-lateral__item:hover .navbar-lateral__tooltip {
+        transform: translate(-50%, 0);
+    }
+
+    .main-content,
+    footer.footer {
+        margin-left: 0;
+        margin-bottom: 5rem;
+        padding: 1rem;
+    }
+}

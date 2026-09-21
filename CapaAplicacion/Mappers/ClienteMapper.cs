@@ -15,6 +15,7 @@ namespace CapaAplicacion.Mappers
                 ClienteNombres = cliente.ClienteNombres,
                 ClienteApellidos = cliente.ClienteApellidos,
                 ClienteFechaNacimiento = cliente.ClienteFechaNacimiento,
+                ClienteEdad = CalcularEdad(cliente.ClienteFechaNacimiento),
                 ClienteEstadoCivil = cliente.ClienteEstadoCivil,
                 ClienteDireccion = cliente.ClienteDireccion,
                 ClienteTelefono = cliente.ClienteTelefono,
@@ -50,6 +51,17 @@ namespace CapaAplicacion.Mappers
                 ClienteReferencias = dto.ClienteReferencias,
                 ClienteObservaciones = dto.ClienteObservaciones
             };
+        }
+
+        // ============================================
+        // HELPER: Calcular edad desde fecha de nacimiento
+        // ============================================
+        private static int CalcularEdad(DateTime fechaNacimiento)
+        {
+            var hoy = DateTime.Today;
+            var edad = hoy.Year - fechaNacimiento.Year;
+            if (fechaNacimiento.Date > hoy.AddYears(-edad)) edad--;
+            return edad;
         }
     }
 }
