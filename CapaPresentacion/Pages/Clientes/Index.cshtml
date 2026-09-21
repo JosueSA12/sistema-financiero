@@ -1,0 +1,67 @@
+@page
+@model CapaPresentacion.Pages.Clientes.IndexModel
+@{
+    ViewData["Title"] = "Gestionar Clientes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-people"></i> Gestionar Clientes</h2>
+    <a class="btn btn-success" asp-page="/Clientes/Create">
+        <i class="bi bi-person-plus"></i> Registrar Cliente
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Documento</th>
+                    <th>Nombre</th>
+                    <th>Teléfono</th>
+                    <th>Correo</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Clientes != null && Model.Clientes.Any())
+                {
+                    var i = 1;
+                    foreach (var c in Model.Clientes)
+                    {
+                        <tr>
+                            <td>@i</td>
+                            <td>@(c.ClienteTipoDocumento) - @(c.ClienteNumeroDocumento)</td>
+                            <td>@(c.ClienteApellidos), @(c.ClienteNombres)</td>
+                            <td>@c.ClienteTelefono</td>
+                            <td>@c.ClienteCorreo</td>
+                            <td>
+                                @if (c.ClienteEstaActivo)
+                                {
+                                    <span class="badge bg-success">Activo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactivo</span>
+                                }
+                            </td>
+                            <td>
+                                <a class="btn btn-sm btn-primary me-1" asp-page="/Clientes/Edit" asp-route-id="@c.ClienteId">Editar</a>
+                                <a class="btn btn-sm btn-danger" asp-page="/Clientes/Delete" asp-route-id="@c.ClienteId">Desactivar</a>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-4">No hay clientes registrados.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

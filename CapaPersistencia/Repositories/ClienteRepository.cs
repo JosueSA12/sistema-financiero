@@ -2,6 +2,7 @@
 using CapaDominio.Interfaces;
 using CapaPersistencia.Context;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -51,7 +52,21 @@ namespace CapaPersistencia.Repositories
         // CA-04: Modificar cliente
         public async Task<bool> ModificarClienteAsync(Cliente cliente)
         {
-            _context.Entry(cliente).State = EntityState.Modified;
+            // Evitar conflicto de seguimiento: si ya hay una instancia con la misma key en el ChangeTracker,
+            // actualizamos sus valores en lugar de adjuntar una nueva instancia.
+            var trackedEntry = _context.ChangeTracker.Entries<Cliente>()
+                .FirstOrDefault(e => e.Entity.ClienteId == cliente.ClienteId);
+
+            if (trackedEntry != null)
+            {
+                // Actualizar valores de la entidad ya rastreada
+                trackedEntry.CurrentValues.SetValues(cliente);
+            }
+            else
+            {
+                _context.Entry(cliente).State = EntityState.Modified;
+            }
+
             return await _context.SaveChangesAsync() > 0;
         }
 

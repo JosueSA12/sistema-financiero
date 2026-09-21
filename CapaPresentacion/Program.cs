@@ -41,10 +41,11 @@ builder.Services.AddSession(options =>
 });
 
 // =============================================
-// AGREGAR MVC
+// AGREGAR MVC Y RAZOR PAGES
 // =============================================
 builder.Services.AddControllersWithViews()
     .AddRazorRuntimeCompilation();
+builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
@@ -66,5 +67,7 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Cliente}/{action=Index}/{id?}");
+
+app.MapRazorPages();
 
 app.Run();

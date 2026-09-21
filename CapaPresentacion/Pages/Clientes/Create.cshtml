@@ -1,0 +1,110 @@
+@page
+@model CapaPresentacion.Pages.Clientes.CreateModel
+@{
+    ViewData["Title"] = "Registrar Cliente";
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h4 class="card-title mb-4"><i class="bi bi-person-plus"></i> Registrar Cliente</h4>
+
+        <form method="post" novalidate>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Cliente.ClienteTipoDocumento" class="form-label">Tipo de documento</label>
+                    <select asp-for="Cliente.ClienteTipoDocumento" class="form-select" id="tipoDocumento">
+                        <option value="">-- Seleccionar --</option>
+                        <option value="DNI">DNI</option>
+                        <option value="Pasaporte">Pasaporte</option>
+                        <option value="CarnetExtranjeria">Carnet de Extranjería</option>
+                    </select>
+                    <span asp-validation-for="Cliente.ClienteTipoDocumento" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Cliente.ClienteNumeroDocumento" class="form-label">Número de documento</label>
+                    <input asp-for="Cliente.ClienteNumeroDocumento" class="form-control" id="numeroDocumento" maxlength="20" />
+                    <span asp-validation-for="Cliente.ClienteNumeroDocumento" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Cliente.ClienteNivelIngresos" class="form-label">Nivel de ingresos</label>
+                    <input asp-for="Cliente.ClienteNivelIngresos" class="form-control" />
+                    <span asp-validation-for="Cliente.ClienteNivelIngresos" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Cliente.ClienteNombres" class="form-label">Nombres</label>
+                    <input asp-for="Cliente.ClienteNombres" class="form-control" />         
+                    <span asp-validation-for="Cliente.ClienteNombres" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Cliente.ClienteApellidos" class="form-label">Apellidos</label>
+                    <input asp-for="Cliente.ClienteApellidos" class="form-control" />
+                    <span asp-validation-for="Cliente.ClienteApellidos" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Cliente.ClienteFechaNacimiento" class="form-label">Fecha de nacimiento</label>
+                    <input asp-for="Cliente.ClienteFechaNacimiento" class="form-control" type="date" />
+                    <span asp-validation-for="Cliente.ClienteFechaNacimiento" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Cliente.ClienteEstadoCivil" class="form-label">Estado civil</label>
+                    <input asp-for="Cliente.ClienteEstadoCivil" class="form-control" />
+                    <span asp-validation-for="Cliente.ClienteEstadoCivil" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Cliente.ClienteTelefono" class="form-label">Teléfono</label>
+                    <input asp-for="Cliente.ClienteTelefono" class="form-control" />
+                    <span asp-validation-for="Cliente.ClienteTelefono" class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Cliente.ClienteDireccion" class="form-label">Dirección domiciliaria</label>
+                    <input asp-for="Cliente.ClienteDireccion" class="form-control" />
+                    <span asp-validation-for="Cliente.ClienteDireccion" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Cliente.ClienteCorreo" class="form-label">Correo electrónico</label>
+                    <input asp-for="Cliente.ClienteCorreo" class="form-control" />
+                    <span asp-validation-for="Cliente.ClienteCorreo" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Cliente.ClienteCondicionLaboral" class="form-label">Condición laboral</label>
+                    <input asp-for="Cliente.ClienteCondicionLaboral" class="form-control" />
+                    <span asp-validation-for="Cliente.ClienteCondicionLaboral" class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Cliente.ClienteDatosConyuge" class="form-label">Datos del cónyuge (opcional)</label>
+                    <textarea asp-for="Cliente.ClienteDatosConyuge" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Cliente.ClienteReferencias" class="form-label">Referencias personales (opcional)</label>
+                    <textarea asp-for="Cliente.ClienteReferencias" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Cliente.ClienteObservaciones" class="form-label">Observaciones (opcional)</label>
+                    <textarea asp-for="Cliente.ClienteObservaciones" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="col-12 mt-3">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Guardar</button>
+                    <a asp-page="/Clientes/Index" class="btn btn-secondary ms-2">Cancelar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

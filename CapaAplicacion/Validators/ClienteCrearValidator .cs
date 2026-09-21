@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using CapaAplicacion.DTOs;
+using System.Text.RegularExpressions;
 
 namespace CapaAplicacion.Validators
 {
@@ -14,7 +15,25 @@ namespace CapaAplicacion.Validators
 
             RuleFor(x => x.ClienteNumeroDocumento)
                 .NotEmpty().WithMessage("El número de documento es obligatorio")
-                .Length(4, 20).WithMessage("El número de documento debe tener entre 4 y 20 caracteres");
+                .Must((dto, numero) =>
+                {
+                    if (string.IsNullOrWhiteSpace(dto.ClienteTipoDocumento) || string.IsNullOrWhiteSpace(numero))
+                        return false;
+
+                    // Reglas por tipo de documento
+                    if (dto.ClienteTipoDocumento == "DNI")
+                        return Regex.IsMatch(numero, "^\\d{8}$"); // exactamente 8 dígitos
+
+                    if (dto.ClienteTipoDocumento == "Pasaporte")
+                        return Regex.IsMatch(numero, "^[A-Za-z0-9]{9}$"); // 9 caracteres alfanuméricos
+
+                    if (dto.ClienteTipoDocumento == "CarnetExtranjeria")
+                        return Regex.IsMatch(numero, "^[A-Za-z0-9]{12}$"); // 12 caracteres alfanuméricos
+
+                    // por defecto permitir entre 4 y 20
+                    return Regex.IsMatch(numero, "^.{4,20}$");
+                })
+                .WithMessage("El número de documento no es válido para el tipo seleccionado");
 
             RuleFor(x => x.ClienteNombres)
                 .NotEmpty().WithMessage("Los nombres son obligatorios")

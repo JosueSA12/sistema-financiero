@@ -1,5 +1,151 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿
+@model CapaAplicacion.DTOs.ClienteCrearDTO
+
 @{
+    ViewData["Title"] = "Editar Cliente";
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h4 class="card-title mb-4"><i class="bi bi-pencil-square"></i> Editar Cliente</h4>
+        <form asp-action="Editar" asp-route-id="@ViewBag.ClienteId" method="post" novalidate class="needs-validation" id="formEditarCliente">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="ClienteTipoDocumento" class="form-label">Tipo de documento</label>
+                    <select asp-for="ClienteTipoDocumento" class="form-select" id="tipoDocumento">
+                        <option value="">-- Seleccionar --</option>
+                        <option value="DNI">DNI</option>
+                        <option value="Pasaporte">Pasaporte</option>
+                        <option value="CarnetExtranjeria">Carnet de Extranjería</option>
+                    </select>
+                    <span asp-validation-for="ClienteTipoDocumento" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="ClienteNumeroDocumento" class="form-label">Número de documento</label>
+                    <input asp-for="ClienteNumeroDocumento" class="form-control" id="numeroDocumento" maxlength="20" autocomplete="off" />
+                    <div class="form-text">El campo se ajusta según el tipo de documento seleccionado.</div>
+                    <span asp-validation-for="ClienteNumeroDocumento" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="ClienteNivelIngresos" class="form-label">Nivel de ingresos</label>
+                    <input asp-for="ClienteNivelIngresos" class="form-control" />
+                    <span asp-validation-for="ClienteNivelIngresos" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ClienteNombres" class="form-label">Nombres</label>
+                    <input asp-for="ClienteNombres" class="form-control" />
+                    <span asp-validation-for="ClienteNombres" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ClienteApellidos" class="form-label">Apellidos</label>
+                    <input asp-for="ClienteApellidos" class="form-control" />
+                    <span asp-validation-for="ClienteApellidos" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="ClienteFechaNacimiento" class="form-label">Fecha de nacimiento</label>
+                    <input asp-for="ClienteFechaNacimiento" class="form-control" type="date" />
+                    <span asp-validation-for="ClienteFechaNacimiento" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="ClienteEstadoCivil" class="form-label">Estado civil</label>
+                    <input asp-for="ClienteEstadoCivil" class="form-control" />
+                    <span asp-validation-for="ClienteEstadoCivil" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="ClienteTelefono" class="form-label">Teléfono</label>
+                    <input asp-for="ClienteTelefono" class="form-control" />
+                    <span asp-validation-for="ClienteTelefono" class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="ClienteDireccion" class="form-label">Dirección domiciliaria</label>
+                    <input asp-for="ClienteDireccion" class="form-control" />
+                    <span asp-validation-for="ClienteDireccion" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ClienteCorreo" class="form-label">Correo electrónico</label>
+                    <input asp-for="ClienteCorreo" class="form-control" />
+                    <span asp-validation-for="ClienteCorreo" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ClienteCondicionLaboral" class="form-label">Condición laboral</label>
+                    <input asp-for="ClienteCondicionLaboral" class="form-control" />
+                    <span asp-validation-for="ClienteCondicionLaboral" class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="ClienteDatosConyuge" class="form-label">Datos del cónyuge (opcional)</label>
+                    <textarea asp-for="ClienteDatosConyuge" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="ClienteReferencias" class="form-label">Referencias personales (opcional)</label>
+                    <textarea asp-for="ClienteReferencias" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="ClienteObservaciones" class="form-label">Observaciones (opcional)</label>
+                    <textarea asp-for="ClienteObservaciones" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="col-12 mt-3">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Guardar cambios</button>
+                    <a asp-action="Index" class="btn btn-secondary ms-2">Cancelar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function() {
+            const tipo = document.getElementById('tipoDocumento');
+            const numero = document.getElementById('numeroDocumento');
+
+            function aplicarReglas() {
+                const val = tipo.value;
+                if (val === 'DNI') {
+                    numero.maxLength = 8;
+                    numero.pattern = '\\d{8}';
+                    numero.setAttribute('inputmode', 'numeric');
+                } else if (val === 'CarnetExtranjeria') {
+                    numero.maxLength = 9;
+                    numero.pattern = '[A-Za-z0-9]{1,9}';
+                    numero.setAttribute('inputmode', 'numeric');
+                } else if (val === 'Pasaporte') {
+                    numero.maxLength = 12;
+                    numero.pattern = '[A-Za-z0-9]{1,12}';
+                    numero.setAttribute('inputmode', 'text');
+                } else {
+                    numero.maxLength = 20;
+                    numero.removeAttribute('pattern');
+                    numero.removeAttribute('inputmode');
+                }
+                if (numero.value && numero.value.length > numero.maxLength) {
+                    numero.value = numero.value.substring(0, numero.maxLength);
+                }
+            }
+
+            tipo.addEventListener('change', aplicarReglas);
+            numero.addEventListener('input', function(e) {
+                const val = tipo.value;
+                if (val === 'DNI' || val === 'CarnetExtranjeria') {
+                    this.value = this.value.replace(/[^0-9]/g, '');
+                }
+            });
+
+            if (tipo) aplicarReglas();
+        })();
+    </script>
 }

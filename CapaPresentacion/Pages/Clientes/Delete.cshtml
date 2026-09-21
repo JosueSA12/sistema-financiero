@@ -1,0 +1,17 @@
+@page "{id:int}"
+@model CapaPresentacion.Pages.Clientes.DeleteModel
+@{
+    ViewData["Title"] = "Desactivar Cliente";
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h4 class="card-title mb-3">Desactivar Cliente</h4>
+        <p>¿Está seguro que desea desactivar al cliente <strong>@Model.Cliente?.ClienteApellidos, @Model.Cliente?.ClienteNombres</strong>?</p>
+
+        <form method="post">
+            <button type="submit" class="btn btn-danger">Sí, desactivar</button>
+            <a asp-page="/Clientes/Index" class="btn btn-secondary ms-2">Cancelar</a>
+        </form>
+    </div>
+</div>

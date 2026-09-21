@@ -30,18 +30,18 @@
             <div class="collapse navbar-collapse" id="navbarMenu">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     
-                    <!-- Gestionar Cliente
+                    <!-- Gestionar Cliente -->                  
                     <li class="nav-item">
-                        <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Cliente" ? "active" : "")"
-                           asp-controller="Cliente" asp-action="Index">
+                        <a class="nav-link @(Context.Request.Path.StartsWithSegments("/Cliente") ? "active" : "")"
+                           asp-page="/Cliente/Index">
                             <i class="bi bi-people me-1"></i> Gestionar Clientes
                         </a>
                     </li>
 
                     <!-- Registrar Cliente -->
                     <li class="nav-item">
-                        <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Crear" ? "active" : "")"
-                           asp-controller="Cliente" asp-action="Crear">
+                        <a class="nav-link @(Context.Request.Path.Equals("/Cliente/Crear") ? "active" : "")"
+                           asp-page="/Cliente/Crear">
                             <i class="bi bi-person-plus me-1"></i> Registrar Cliente
                         </a>
                     </li>

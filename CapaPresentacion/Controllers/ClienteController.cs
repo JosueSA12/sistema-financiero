@@ -26,7 +26,7 @@ namespace CapaPresentacion.Controllers
         // =============================================
         // CA-02: Registrar cliente (GET)
         // =============================================
-        public IActionResult Create()
+        public IActionResult Crear()
         {
             return View(new ClienteCrearDTO());
         }
@@ -34,7 +34,7 @@ namespace CapaPresentacion.Controllers
         // CA-02: Registrar cliente (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(ClienteCrearDTO dto)
+        public async Task<IActionResult> Crear(ClienteCrearDTO dto)
         {
             // RN-07: Verificar autenticación (simulada)
             var usuarioId = HttpContext.Session.GetInt32("UsuarioId") ?? 2; // Simulación
@@ -48,7 +48,7 @@ namespace CapaPresentacion.Controllers
 
             if (!ModelState.IsValid)
             {
-                return View(dto);
+                return View("Crear", dto);
             }
 
             var resultado = await _clienteAppService.RegistrarClienteAsync(dto);
@@ -60,13 +60,13 @@ namespace CapaPresentacion.Controllers
             }
 
             TempData["Error"] = resultado.Mensaje;
-            return View(dto);
+            return View("Crear", dto);
         }
 
         // =============================================
         // CA-04: Modificar cliente (GET)
         // =============================================
-        public async Task<IActionResult> Edit(int id)
+        public async Task<IActionResult> Editar(int id)
         {
             var cliente = await _clienteAppService.GetClienteByIdAsync(id);
             if (cliente == null)
@@ -95,20 +95,21 @@ namespace CapaPresentacion.Controllers
             };
 
             ViewBag.ClienteId = id;
-            return View(dto);
+            // Devolver la vista en español "Editar"
+            return View("Editar", dto);
         }
 
         // CA-04: Modificar cliente (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, ClienteCrearDTO dto)
+        public async Task<IActionResult> Editar(int id, ClienteCrearDTO dto)
         {
             var usuarioId = HttpContext.Session.GetInt32("UsuarioId") ?? 2; // Simulación
 
             if (!ModelState.IsValid)
             {
                 ViewBag.ClienteId = id;
-                return View(dto);
+                return View("Editar", dto);
             }
 
             var resultado = await _clienteAppService.ModificarClienteAsync(dto, id, usuarioId);
@@ -121,7 +122,7 @@ namespace CapaPresentacion.Controllers
 
             TempData["Error"] = resultado.Mensaje;
             ViewBag.ClienteId = id;
-            return View(dto);
+            return View("Editar", dto);
         }
 
         // =============================================
@@ -129,7 +130,7 @@ namespace CapaPresentacion.Controllers
         // =============================================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Eliminar(int id)
         {
             var usuarioId = HttpContext.Session.GetInt32("UsuarioId") ?? 2; // Simulación
 
