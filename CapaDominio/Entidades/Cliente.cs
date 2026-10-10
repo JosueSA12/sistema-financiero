@@ -1,4 +1,3 @@
-using CapaDominio.Entidades;
 using System;
 using System.Collections.Generic;
 
@@ -28,6 +27,6 @@ namespace CapaDominio.Entidades
 
         // Relaciones
         public virtual Usuario? UsuarioModificador { get; set; }
-        public virtual ICollection<Prestamo> Prestamos { get; set; } = [];
+        public virtual ICollection<Prestamo> Prestamos { get; set; } = new List<Prestamo>();
     }
 }

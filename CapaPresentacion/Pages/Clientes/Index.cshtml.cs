@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using CapaAplicacion.Services;
@@ -20,6 +21,22 @@ namespace CapaPresentacion.Pages.Clientes
         public async Task OnGetAsync()
         {
             Clientes = await _clienteAppService.GetClientesActivosAsync();
+        }
+
+        public async Task<IActionResult> OnPostEliminarAsync(int id)
+        {
+            var usuarioId = HttpContext.Session.GetInt32("UsuarioId") ?? 2; // Simulación
+            var resultado = await _clienteAppService.DesactivarClienteAsync(id, usuarioId);
+            if (resultado.Exito)
+            {
+                TempData["Success"] = resultado.Mensaje;
+            }
+            else
+            {
+                TempData["Error"] = resultado.Mensaje;
+            }
+
+            return RedirectToPage();
         }
     }
 }

@@ -12,12 +12,12 @@ namespace CapaAplicacion.Services
     public class ClienteAppService
     {
         private readonly IClienteService _clienteService;
-        private readonly ClienteCreateValidator _validator;
+        private readonly ClienteCrearValidator _validator;
 
         public ClienteAppService(IClienteService clienteService)
         {
             _clienteService = clienteService;
-            _validator = new ClienteCreateValidator();
+            _validator = new ClienteCrearValidator();
         }
 
         // CA-01: Listar clientes activos
@@ -31,7 +31,7 @@ namespace CapaAplicacion.Services
         public async Task<(bool Exito, string Mensaje, ClienteDTO? Cliente)> RegistrarClienteAsync(
             ClienteCrearDTO dto)
         {
-            // Validar con FluentValidation
+            // Validar
             var validationResult = await _validator.ValidateAsync(dto);
             if (!validationResult.IsValid)
             {
@@ -61,7 +61,7 @@ namespace CapaAplicacion.Services
         public async Task<(bool Exito, string Mensaje, ClienteDTO? Cliente)> ModificarClienteAsync(
             ClienteCrearDTO dto, int clienteId, int usuarioId)
         {
-            // Validar con FluentValidation
+            // Validar
             var validationResult = await _validator.ValidateAsync(dto);
             if (!validationResult.IsValid)
             {
@@ -89,14 +89,14 @@ namespace CapaAplicacion.Services
             return await _clienteService.DesactivarClienteAsync(clienteId, usuarioId);
         }
 
-        // Extra: Obtener cliente por ID
+        //Obtener cliente por ID
         public async Task<ClienteDTO?> GetClienteByIdAsync(int id)
         {
             var cliente = await _clienteService.GetClienteByIdAsync(id);
             return cliente?.ToDTO();
         }
 
-        // Extra: Obtener cliente por documento
+        //Obtener cliente por documento
         public async Task<ClienteDTO?> GetClienteByDocumentoAsync(string numeroDocumento)
         {
             var cliente = await _clienteService.GetClienteByDocumentoAsync(numeroDocumento);

@@ -24,13 +24,12 @@
         </a>
 
         <ul class="navbar-lateral__menu" id="navbarMenu">
-            <!-- Blob único que se mueve con JS -->
             <div class="navbar-lateral__blob" id="navbarBlob"></div>
 
             <!-- Gestionar Clientes -->
             <li class="navbar-lateral__item">
-                <a class="navbar-lateral__link @(Context.Request.Path.StartsWithSegments("/Cliente") && !Context.Request.Path.StartsWithSegments("/Cliente/Crear") ? "active" : "")"
-                   asp-controller="Cliente" asp-action="Index">
+                <a class="navbar-lateral__link @(Context.Request.Path.StartsWithSegments("/Clientes") && !Context.Request.Path.StartsWithSegments("/Clientes/Crear") ? "active" : "")"
+                   asp-page="/Clientes/Index">
                     <i class="bi bi-people"></i>
                 </a>
                 <span class="navbar-lateral__tooltip">Gestionar Clientes</span>
@@ -38,8 +37,8 @@
 
             <!-- Registrar Cliente -->
             <li class="navbar-lateral__item">
-                <a class="navbar-lateral__link @(Context.Request.Path.StartsWithSegments("/Cliente/Crear") ? "active" : "")"
-                   asp-controller="Cliente" asp-action="Crear">
+                <a class="navbar-lateral__link @(Context.Request.Path.StartsWithSegments("/Clientes/Crear") ? "active" : "")"
+                   asp-page="/Clientes/Create">
                     <i class="bi bi-person-plus"></i>
                 </a>
                 <span class="navbar-lateral__tooltip">Registrar Cliente</span>
@@ -47,7 +46,8 @@
 
             <!-- Préstamos -->
             <li class="navbar-lateral__item">
-                <a class="navbar-lateral__link" href="#">
+                <a class="navbar-lateral__link @(Context.Request.Path.StartsWithSegments("/Prestamos") ? "active" : "")"
+                   asp-page="/Prestamos/Index">
                     <i class="bi bi-cash-stack"></i>
                 </a>
                 <span class="navbar-lateral__tooltip">Préstamos</span>
@@ -55,7 +55,8 @@
 
             <!-- Cronograma -->
             <li class="navbar-lateral__item">
-                <a class="navbar-lateral__link" href="#">
+                <a class="navbar-lateral__link @(Context.Request.Path.StartsWithSegments("/Cronogramas") ? "active" : "")"
+                   asp-page="/Cronogramas/Index">
                     <i class="bi bi-calendar-check"></i>
                 </a>
                 <span class="navbar-lateral__tooltip">Cronograma</span>

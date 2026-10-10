@@ -19,8 +19,8 @@ namespace CapaPresentacion.Controllers
         // =============================================
         public async Task<IActionResult> Index()
         {
-            var clientes = await _clienteAppService.GetClientesActivosAsync();
-            return View(clientes);
+            // Redirigir a la Razor Page equivalente
+            return Redirect("/Clientes/Index");
         }
 
         // =============================================
@@ -46,21 +46,8 @@ namespace CapaPresentacion.Controllers
                 return RedirectToAction("Login", "Auth");
             }
 
-            if (!ModelState.IsValid)
-            {
-                return View("Crear", dto);
-            }
-
-            var resultado = await _clienteAppService.RegistrarClienteAsync(dto);
-
-            if (resultado.Exito)
-            {
-                TempData["Success"] = resultado.Mensaje;
-                return RedirectToAction(nameof(Index));
-            }
-
-            TempData["Error"] = resultado.Mensaje;
-            return View("Crear", dto);
+            // Redirigir al Razor Page de creación 
+            return Redirect("/Clientes/Create");
         }
 
         // =============================================
@@ -72,7 +59,7 @@ namespace CapaPresentacion.Controllers
             if (cliente == null)
             {
                 TempData["Error"] = "Cliente no encontrado";
-                return RedirectToAction(nameof(Index));
+                return Redirect("/Clientes/Index");
             }
 
             // Mapear a DTO
@@ -95,8 +82,8 @@ namespace CapaPresentacion.Controllers
             };
 
             ViewBag.ClienteId = id;
-            // Devolver la vista en español "Editar"
-            return View("Editar", dto);
+           
+            return Redirect($"/Clientes/Edit/{id}");
         }
 
         // CA-04: Modificar cliente (POST)
@@ -106,23 +93,7 @@ namespace CapaPresentacion.Controllers
         {
             var usuarioId = HttpContext.Session.GetInt32("UsuarioId") ?? 2; // Simulación
 
-            if (!ModelState.IsValid)
-            {
-                ViewBag.ClienteId = id;
-                return View("Editar", dto);
-            }
-
-            var resultado = await _clienteAppService.ModificarClienteAsync(dto, id, usuarioId);
-
-            if (resultado.Exito)
-            {
-                TempData["Success"] = resultado.Mensaje;
-                return RedirectToAction(nameof(Index));
-            }
-
-            TempData["Error"] = resultado.Mensaje;
-            ViewBag.ClienteId = id;
-            return View("Editar", dto);
+            return Redirect($"/Clientes/Edit/{id}");
         }
 
         // =============================================
@@ -137,15 +108,11 @@ namespace CapaPresentacion.Controllers
             var resultado = await _clienteAppService.DesactivarClienteAsync(id, usuarioId);
 
             if (resultado.Exito)
-            {
                 TempData["Success"] = resultado.Mensaje;
-            }
             else
-            {
                 TempData["Error"] = resultado.Mensaje;
-            }
 
-            return RedirectToAction(nameof(Index));
+            return Redirect("/Clientes/Index");
         }
 
         // =============================================

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using CapaDominio.Enums;
 
 namespace CapaDominio.Entidades
 {
@@ -11,16 +12,20 @@ namespace CapaDominio.Entidades
     {
         public int PrestamoId { get; set; }
         public int PrestamoClienteId { get; set; }
+        public Cliente PrestamoCliente { get; set; } = null!;
+        public TipoPrestamo PrestamoTipo { get; set; }
         public decimal PrestamoMonto { get; set; }
-        public decimal PrestamoTasaInteres { get; set; }
         public int PrestamoPlazoMeses { get; set; }
-        public DateTime PrestamoFechaInicio { get; set; }
-        public DateTime PrestamoFechaFin { get; set; }
-        public string PrestamoEstado { get; set; } = "Activo";
+        public decimal PrestamoTea { get; set; } // Ej: 0.20 para 20%
+        public ModalidadPago PrestamoModalidadPago { get; set; }
+        public DateTime PrestamoFechaDesembolso { get; set; }
+        public Moneda PrestamoMoneda { get; set; }
         public decimal PrestamoSaldoPendiente { get; set; }
-        public DateTime PrestamoFechaCreacion { get; set; }
-
-        // Relación
-        public virtual Cliente Cliente { get; set; } = null!;
+        public string? PrestamoGarantia { get; set; }
+        public string? PrestamoObservaciones { get; set; }
+        public string? PrestamoDestinoCredito { get; set; }
+        public EstadoPrestamo PrestamoEstado { get; set; }
+        public DateTime PrestamoFechaRegistro { get; set; }
+        public ICollection<CuotaPrestamo> Cuotas { get; set; } = new List<CuotaPrestamo>();
     }
 }

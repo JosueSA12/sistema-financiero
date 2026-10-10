@@ -25,7 +25,7 @@ namespace CapaPresentacion.Pages.Clientes
         {
             var dto = await _clienteAppService.GetClienteByIdAsync(id);
             if (dto == null)
-                return RedirectToPage("/Cliente/Index");
+                return RedirectToPage("/Clientes/Index");
 
             // Mapear a ClienteCrearDTO
             Cliente = new ClienteCrearDTO
@@ -61,7 +61,7 @@ namespace CapaPresentacion.Pages.Clientes
             if (resultado.Exito)
             {
                 TempData["Success"] = resultado.Mensaje;
-                return RedirectToPage("/Cliente/Index");
+                return RedirectToPage("/Clientes/Index");
             }
 
             TempData["Error"] = resultado.Mensaje;

@@ -1,111 +1,367 @@
 @page "{id:int}"
 @model CapaPresentacion.Pages.Clientes.EditModel
+
 @{
     ViewData["Title"] = "Editar Cliente";
 }
 
-<div class="card shadow-sm">
-    <div class="card-body">
-        <h4 class="card-title mb-4"><i class="bi bi-pencil-square"></i> Editar Cliente</h4>
+<style>
+    /* ================================
+       SECCIONES DEL FORMULARIO
+       ================================ */
+    .form-page {
+        width: 100%;
+        padding: 0;
+    }
 
-        <form method="post" novalidate>
-            <input type="hidden" id="clienteId" name="ClienteId" value="@Model.ClienteId" />
+    .form-section-title {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 1.25rem;
+        padding-bottom: .5rem;
+        border-bottom: 1px solid #e9ecef;
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+    }
+
+    .form-section-title .required {
+        color: #dc3545;
+    }
+
+    .form-block {
+        margin-bottom: 2rem;
+    }
+
+    /* ================================
+       INPUTS
+       ================================ */
+    .custom-label {
+        font-size: .875rem;
+        font-weight: 500;
+        color: #495057;
+        margin-bottom: .4rem;
+        display: block;
+    }
+
+    .custom-input {
+        width: 100%;
+        border: 1px solid #ced4da;
+        border-radius: .5rem;
+        padding: .65rem .9rem;
+        font-size: .95rem;
+        background-color: #fff;
+        transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+    }
+
+    .custom-input:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .12);
+        outline: none;
+    }
+
+    textarea.custom-input {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    /* Input group con S/ */
+    .input-group .input-group-text {
+        background-color: #f8f9fa;
+        border: 1px solid #ced4da;
+        border-right: none;
+        border-radius: .5rem 0 0 .5rem;
+        color: #495057;
+        font-weight: 500;
+    }
+
+    .input-group .custom-input {
+        border-radius: 0 .5rem .5rem 0;
+    }
+
+    /* ================================
+       BOTONES
+       ================================ */
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: .75rem;
+        padding-top: 1.5rem;
+        margin-top: 1rem;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .form-actions .btn {
+        padding: .65rem 1.75rem;
+        font-weight: 500;
+        border-radius: .5rem;
+    }
+
+    /* ================================
+       HEADER
+       ================================ */
+    .form-header {
+        margin-bottom: 2rem;
+    }
+
+    .form-header h2 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: .25rem;
+    }
+
+    .form-header p {
+        color: #6c757d;
+        margin: 0;
+    }
+
+    /* Chip con el ID del cliente */
+    .cliente-id-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        font-size: .8rem;
+        font-weight: 600;
+        color: #406ff3;
+        background: rgba(64, 111, 243, 0.1);
+        padding: .35rem .7rem;
+        border-radius: .5rem;
+        margin-top: .5rem;
+    }
+</style>
+
+<div class="form-page">
+
+    <!-- ============================= -->
+    <!-- HEADER                        -->
+    <!-- ============================= -->
+    <div class="form-header">
+        <h2>Editar Cliente</h2>
+        <p>Modifique la información del cliente y guarde los cambios.</p>
+        <span class="cliente-id-chip">
+            <i class="bi bi-hash"></i> Cliente N° @Model.ClienteId
+        </span>
+    </div>
+
+    <form method="post" novalidate id="formEditarCliente">
+        <input type="hidden" id="clienteId" name="ClienteId" value="@Model.ClienteId" />
+
+        <div class="form-block">
+            <div class="form-section-title">
+                <i class="bi bi-person text-primary"></i> Nombre <span class="required">*</span>
+            </div>
+
             <div class="row g-3">
-                <div class="col-md-4">
-                    <label asp-for="Cliente.ClienteTipoDocumento" class="form-label">Tipo de documento</label>
-                    <select asp-for="Cliente.ClienteTipoDocumento" class="form-select" id="tipoDocumento">
+                <div class="col-lg-4 col-md-6">
+                    <label asp-for="Cliente.ClienteNombres" class="custom-label">Nombres</label>
+                    <input asp-for="Cliente.ClienteNombres" class="form-control custom-input" placeholder="Ej. Juan Carlos" />
+                    <span asp-validation-for="Cliente.ClienteNombres" class="text-danger small"></span>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <label asp-for="Cliente.ClienteApellidos" class="custom-label">Apellidos</label>
+                    <input asp-for="Cliente.ClienteApellidos" class="form-control custom-input" placeholder="Ej. Pérez Gómez" />
+                    <span asp-validation-for="Cliente.ClienteApellidos" class="text-danger small"></span>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <label asp-for="Cliente.ClienteFechaNacimiento" class="custom-label">Fecha de nacimiento</label>
+                    <input asp-for="Cliente.ClienteFechaNacimiento" type="date" class="form-control custom-input" />
+                    <span asp-validation-for="Cliente.ClienteFechaNacimiento" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================= -->
+        <div class="form-block">
+            <div class="form-section-title">
+                <i class="bi bi-card-heading text-primary"></i> Documento de Identidad <span class="required">*</span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-3 col-md-6">
+                    <label asp-for="Cliente.ClienteTipoDocumento" class="custom-label">Tipo de documento</label>
+                    <select asp-for="Cliente.ClienteTipoDocumento" class="form-select custom-input" id="tipoDocumento">
                         <option value="">-- Seleccionar --</option>
                         <option value="DNI">DNI</option>
                         <option value="Pasaporte">Pasaporte</option>
                         <option value="CarnetExtranjeria">Carnet de Extranjería</option>
                     </select>
-                    <span asp-validation-for="Cliente.ClienteTipoDocumento" class="text-danger"></span>
+                    <span asp-validation-for="Cliente.ClienteTipoDocumento" class="text-danger small"></span>
                 </div>
 
-                <div class="col-md-4">
-                    <label asp-for="Cliente.ClienteNumeroDocumento" class="form-label">Número de documento</label>
-                    <input asp-for="Cliente.ClienteNumeroDocumento" class="form-control" id="numeroDocumento" maxlength="20" />
-                    <span asp-validation-for="Cliente.ClienteNumeroDocumento" class="text-danger"></span>
+                <div class="col-lg-3 col-md-6">
+                    <label asp-for="Cliente.ClienteNumeroDocumento" class="custom-label">Número de documento</label>
+                    <input asp-for="Cliente.ClienteNumeroDocumento" class="form-control custom-input"
+                           id="numeroDocumento" maxlength="20" autocomplete="off" placeholder="Ingrese el número" />
+                    <span asp-validation-for="Cliente.ClienteNumeroDocumento" class="text-danger small"></span>
                 </div>
 
-                <div class="col-md-4">
-                    <label asp-for="Cliente.ClienteNivelIngresos" class="form-label">Nivel de ingresos</label>
-                    <input asp-for="Cliente.ClienteNivelIngresos" class="form-control" />
-                    <span asp-validation-for="Cliente.ClienteNivelIngresos" class="text-danger"></span>
+                <div class="col-lg-3 col-md-6">
+                    <label asp-for="Cliente.ClienteEstadoCivil" class="custom-label">Estado civil</label>
+                    <select asp-for="Cliente.ClienteEstadoCivil" class="form-select custom-input">
+                        <option value="">-- Seleccionar --</option>
+                        <option value="Soltero">Soltero(a)</option>
+                        <option value="Casado">Casado(a)</option>
+                        <option value="Viudo">Viudo(a)</option>
+                        <option value="Divorciado">Divorciado(a)</option>
+                        <option value="Conviviente">Conviviente</option>
+                    </select>
+                    <span asp-validation-for="Cliente.ClienteEstadoCivil" class="text-danger small"></span>
                 </div>
 
-                <div class="col-md-6">
-                    <label asp-for="Cliente.ClienteNombres" class="form-label">Nombres</label>
-                    <input asp-for="Cliente.ClienteNombres" class="form-control" />
-                    <span asp-validation-for="Cliente.ClienteNombres" class="text-danger"></span>
-                </div>
-
-                <div class="col-md-6">
-                    <label asp-for="Cliente.ClienteApellidos" class="form-label">Apellidos</label>
-                    <input asp-for="Cliente.ClienteApellidos" class="form-control" />
-                    <span asp-validation-for="Cliente.ClienteApellidos" class="text-danger"></span>
-                </div>
-
-                <div class="col-md-4">
-                    <label asp-for="Cliente.ClienteFechaNacimiento" class="form-label">Fecha de nacimiento</label>
-                    <input asp-for="Cliente.ClienteFechaNacimiento" class="form-control" type="date" />
-                    <span asp-validation-for="Cliente.ClienteFechaNacimiento" class="text-danger"></span>
-                </div>
-
-                <div class="col-md-4">
-                    <label asp-for="Cliente.ClienteEstadoCivil" class="form-label">Estado civil</label>
-                    <input asp-for="Cliente.ClienteEstadoCivil" class="form-control" />
-                    <span asp-validation-for="Cliente.ClienteEstadoCivil" class="text-danger"></span>
-                </div>
-
-                <div class="col-md-4">
-                    <label asp-for="Cliente.ClienteTelefono" class="form-label">Teléfono</label>
-                    <input asp-for="Cliente.ClienteTelefono" class="form-control" />
-                    <span asp-validation-for="Cliente.ClienteTelefono" class="text-danger"></span>
-                </div>
-
-                <div class="col-12">
-                    <label asp-for="Cliente.ClienteDireccion" class="form-label">Dirección domiciliaria</label>
-                    <input asp-for="Cliente.ClienteDireccion" class="form-control" />
-                    <span asp-validation-for="Cliente.ClienteDireccion" class="text-danger"></span>
-                </div>
-
-                <div class="col-md-6">
-                    <label asp-for="Cliente.ClienteCorreo" class="form-label">Correo electrónico</label>
-                    <input asp-for="Cliente.ClienteCorreo" class="form-control" />
-                    <span asp-validation-for="Cliente.ClienteCorreo" class="text-danger"></span>
-                </div>
-
-                <div class="col-md-6">
-                    <label asp-for="Cliente.ClienteCondicionLaboral" class="form-label">Condición laboral</label>
-                    <input asp-for="Cliente.ClienteCondicionLaboral" class="form-control" />
-                    <span asp-validation-for="Cliente.ClienteCondicionLaboral" class="text-danger"></span>
-                </div>
-
-                <div class="col-12">
-                    <label asp-for="Cliente.ClienteDatosConyuge" class="form-label">Datos del cónyuge (opcional)</label>
-                    <textarea asp-for="Cliente.ClienteDatosConyuge" class="form-control" rows="2"></textarea>
-                </div>
-
-                <div class="col-12">
-                    <label asp-for="Cliente.ClienteReferencias" class="form-label">Referencias personales (opcional)</label>
-                    <textarea asp-for="Cliente.ClienteReferencias" class="form-control" rows="2"></textarea>
-                </div>
-
-                <div class="col-12">
-                    <label asp-for="Cliente.ClienteObservaciones" class="form-label">Observaciones (opcional)</label>
-                    <textarea asp-for="Cliente.ClienteObservaciones" class="form-control" rows="2"></textarea>
-                </div>
-
-                <div class="col-12 mt-3">
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Guardar cambios</button>
-                    <a asp-page="/Clientes/Index" class="btn btn-secondary ms-2">Cancelar</a>
+                <div class="col-lg-3 col-md-6">
+                    <label asp-for="Cliente.ClienteTelefono" class="custom-label">Teléfono / Celular</label>
+                    <input asp-for="Cliente.ClienteTelefono" class="form-control custom-input" placeholder="Ej. 987654321" />
+                    <span asp-validation-for="Cliente.ClienteTelefono" class="text-danger small"></span>
                 </div>
             </div>
-        </form>
-    </div>
+        </div>
+
+        <!-- ============================= -->
+        <div class="form-block">
+            <div class="form-section-title">
+                <i class="bi bi-geo-alt text-primary"></i> Dirección Particular <span class="required">*</span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-8 col-md-12">
+                    <label asp-for="Cliente.ClienteDireccion" class="custom-label">Dirección de la calle</label>
+                    <input asp-for="Cliente.ClienteDireccion" class="form-control custom-input"
+                           placeholder="Ej. Av. Los Álamos 123, Dpto. 401" />
+                    <span asp-validation-for="Cliente.ClienteDireccion" class="text-danger small"></span>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <label asp-for="Cliente.ClienteCorreo" class="custom-label">Correo electrónico</label>
+                    <input asp-for="Cliente.ClienteCorreo" type="email" class="form-control custom-input"
+                           placeholder="correo@ejemplo.com" />
+                    <span asp-validation-for="Cliente.ClienteCorreo" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================= -->
+        <!-- Información Financiera -->
+        <!-- ============================= -->
+        <div class="form-block">
+            <div class="form-section-title">
+                <i class="bi bi-cash-coin text-primary"></i> Información Financiera <span class="required">*</span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-4 col-md-6">
+                    <label asp-for="Cliente.ClienteCondicionLaboral" class="custom-label">Condición laboral</label>
+                    <select asp-for="Cliente.ClienteCondicionLaboral" class="form-select custom-input">
+                        <option value="">-- Seleccionar --</option>
+                        <option value="Dependiente">Dependiente</option>
+                        <option value="Independiente">Independiente</option>
+                        <option value="Empresario">Empresario / Negocio Propio</option>
+                        <option value="Jubilado">Jubilado / Pensionista</option>
+                    </select>
+                    <span asp-validation-for="Cliente.ClienteCondicionLaboral" class="text-danger small"></span>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <label asp-for="Cliente.ClienteNivelIngresos" class="custom-label">Ingreso mensual</label>
+                    <div class="input-group">
+                        <span class="input-group-text">S/</span>
+                        <input asp-for="Cliente.ClienteNivelIngresos" type="number" step="0.01"
+                               class="form-control custom-input" placeholder="0.00" />
+                    </div>
+                    <span asp-validation-for="Cliente.ClienteNivelIngresos" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================= -->
+        <!-- Datos Adicionales -->
+        <!-- ============================= -->
+        <div class="form-block">
+            <div class="form-section-title text-secondary">
+                <i class="bi bi-file-earmark-person"></i> Datos Adicionales <small class="text-muted ms-1">(Opcional)</small>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-6 col-md-6">
+                    <label asp-for="Cliente.ClienteDatosConyuge" class="custom-label">Datos del cónyuge</label>
+                    <input asp-for="Cliente.ClienteDatosConyuge" class="form-control custom-input"
+                           placeholder="Nombre completo / DNI" />
+                </div>
+
+                <div class="col-lg-6 col-md-6">
+                    <label asp-for="Cliente.ClienteReferencias" class="custom-label">Referencias personales</label>
+                    <input asp-for="Cliente.ClienteReferencias" class="form-control custom-input"
+                           placeholder="Nombre y contacto" />
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Cliente.ClienteObservaciones" class="custom-label">Observaciones</label>
+                    <textarea asp-for="Cliente.ClienteObservaciones" class="form-control custom-input" rows="3"
+                              placeholder="Notas adicionales sobre el cliente..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================= -->
+        <!-- Botones                       -->
+        <!-- ============================= -->
+        <div class="form-actions">
+            <a asp-page="/Clientes/Index" class="btn btn-outline-secondary">
+                Cancelar
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle me-1"></i> Guardar cambios
+            </button>
+        </div>
+    </form>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function() {
+            const tipo = document.getElementById('tipoDocumento');
+            const numero = document.getElementById('numeroDocumento');
+
+            function aplicarReglas() {
+                if (!tipo || !numero) return;
+                const val = tipo.value;
+                if (val === 'DNI') {
+                    numero.maxLength = 8;
+                    numero.pattern = '\\d{8}';
+                    numero.setAttribute('inputmode', 'numeric');
+                } else if (val === 'CarnetExtranjeria') {
+                    numero.maxLength = 9;
+                    numero.pattern = '[A-Za-z0-9]{1,9}';
+                    numero.setAttribute('inputmode', 'numeric');
+                } else if (val === 'Pasaporte') {
+                    numero.maxLength = 12;
+                    numero.pattern = '[A-Za-z0-9]{1,12}';
+                    numero.setAttribute('inputmode', 'text');
+                } else {
+                    numero.maxLength = 20;
+                    numero.removeAttribute('pattern');
+                    numero.removeAttribute('inputmode');
+                }
+                if (numero.value && numero.value.length > numero.maxLength) {
+                    numero.value = numero.value.substring(0, numero.maxLength);
+                }
+            }
+
+            if (tipo) {
+                tipo.addEventListener('change', aplicarReglas);
+                aplicarReglas();
+            }
+            if (numero) {
+                numero.addEventListener('input', function() {
+                    const val = tipo.value;
+                    if (val === 'DNI' || val === 'CarnetExtranjeria') {
+                        this.value = this.value.replace(/[^0-9]/g, '');
+                    }
+                });
+            }
+        })();
+    </script>
 }

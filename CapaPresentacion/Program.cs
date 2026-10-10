@@ -1,9 +1,13 @@
-using CapaDominio.Interfaces;
-using CapaServicios.Interfaces;
-using CapaServicios.Implementations;
+using CapaAplicacion.DTOs;
+using CapaAplicacion.Mappers;
 using CapaAplicacion.Services;
+using CapaAplicacion.Validators;
+using CapaDominio.Interfaces;
 using CapaPersistencia.Context;
 using CapaPersistencia.Repositories;
+using CapaServicios.Implementations;
+using CapaServicios.Interfaces;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,16 +22,30 @@ builder.Services.AddDbContext<FinancieroDbContext>(options =>
 // REGISTRAR REPOSITORIOS
 // =============================================
 builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
+builder.Services.AddScoped<IPrestamoRepository, PrestamoRepository>();
+builder.Services.AddScoped<ICronogramaRepository, CronogramaRepository>();
 
 // =============================================
 // REGISTRAR SERVICIOS
 // =============================================
 builder.Services.AddScoped<IClienteService, ClienteService>();
+builder.Services.AddScoped<IPrestamoService, PrestamoService>();
+builder.Services.AddScoped<ICronogramaService, CronogramaService>();
 
 // =============================================
 // REGISTRAR SERVICIOS DE APLICACIÓN 
 // =============================================
 builder.Services.AddScoped<ClienteAppService>();
+builder.Services.AddScoped<PrestamoAppService>();
+builder.Services.AddScoped<CronogramaAppService>();
+
+
+// Mappers
+builder.Services.AddScoped<PrestamoMapper>();
+builder.Services.AddScoped<CronogramaMapper>();
+
+// Validators
+builder.Services.AddScoped<IValidator<PrestamoCrearDTO>, PrestamoCrearValidator>();
 
 // =============================================
 // CONFIGURAR SESSION

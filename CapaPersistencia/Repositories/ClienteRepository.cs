@@ -97,10 +97,10 @@ namespace CapaPersistencia.Repositories
         public async Task<bool> TienePrestamosActivosAsync(int clienteId)
         {
             return await _context.Prestamos
-                .AnyAsync(p => p.PrestamoClienteId == clienteId && p.PrestamoEstado == "Activo");
+                .AnyAsync(p => p.PrestamoClienteId == clienteId && p.PrestamoEstado == CapaDominio.Enums.EstadoPrestamo.Vigente);
         }
 
-        // Extra: Obtener cliente por ID
+        //Obtener cliente por ID
         public async Task<Cliente?> GetClienteByIdAsync(int id)
         {
             return await _context.Clientes
@@ -108,7 +108,7 @@ namespace CapaPersistencia.Repositories
                 .FirstOrDefaultAsync(c => c.ClienteId == id);
         }
 
-        // Extra: Obtener cliente por documento
+        //Obtener cliente por documento
         public async Task<Cliente?> GetClienteByDocumentoAsync(string numeroDocumento)
         {
             return await _context.Clientes

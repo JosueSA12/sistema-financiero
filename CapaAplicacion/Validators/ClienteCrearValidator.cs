@@ -1,12 +1,12 @@
-﻿using FluentValidation;
+using FluentValidation;
 using CapaAplicacion.DTOs;
 using System.Text.RegularExpressions;
 
 namespace CapaAplicacion.Validators
 {
-    public class ClienteCreateValidator : AbstractValidator<ClienteCrearDTO>
+    public class ClienteCrearValidator : AbstractValidator<ClienteCrearDTO>
     {
-        public ClienteCreateValidator()
+        public ClienteCrearValidator()
         {
             RuleFor(x => x.ClienteTipoDocumento)
                 .NotEmpty().WithMessage("El tipo de documento es obligatorio")
@@ -22,7 +22,7 @@ namespace CapaAplicacion.Validators
 
                     // Reglas por tipo de documento
                     if (dto.ClienteTipoDocumento == "DNI")
-                        return Regex.IsMatch(numero, "^\\d{8}$"); // exactamente 8 dígitos
+                        return Regex.IsMatch(numero, "^\\d{8}$"); //8 dígitos
 
                     if (dto.ClienteTipoDocumento == "Pasaporte")
                         return Regex.IsMatch(numero, "^[A-Za-z0-9]{9}$"); // 9 caracteres alfanuméricos
