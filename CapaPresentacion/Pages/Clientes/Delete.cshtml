@@ -4,9 +4,13 @@
     ViewData["Title"] = "Desactivar Cliente";
 }
 
-<div class="card shadow-sm">
-    <div class="card-body">
-        <h4 class="card-title mb-3">Desactivar Cliente</h4>
+<div class="page-heading mb-4">
+    <span class="page-heading-icon"><i class="bi bi-person-x"></i></span>
+    <div><h2 class="mb-1">Desactivar cliente</h2><p class="text-muted mb-0">Esta acción cambiará el estado del cliente.</p></div>
+</div>
+<div class="card shadow-sm border-danger-subtle">
+    <div class="card-body p-4">
+        <h4 class="card-title mb-3">Confirmar desactivación</h4>
         <p>¿Está seguro que desea desactivar al cliente <strong>@Model.Cliente?.ClienteApellidos, @Model.Cliente?.ClienteNombres</strong>?</p>
 
         <form method="post">

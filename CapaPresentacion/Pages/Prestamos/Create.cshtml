@@ -1,1 +1,197 @@
-@* Página: Crear préstamo*@
+@page
+@model CapaPresentacion.Pages.Prestamos.CreateModel
+@using CapaDominio.Enums
+@{
+    ViewData["Title"] = "Registrar préstamo financiero";
+}
+
+<div class="mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <div class="page-heading-icon"><i class="bi bi-cash-coin"></i></div>
+        <div>
+            <h2 class="mb-1">Registrar préstamo financiero</h2>
+            <p class="text-muted mb-0">Complete la información para registrar un nuevo préstamo.</p>
+        </div>
+    </div>
+</div>
+
+<form method="post" asp-page="/Prestamos/Create" class="loan-form" id="prestamoForm">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <section class="card shadow-sm mb-4">
+        <div class="card-header bg-transparent py-3"><h5 class="mb-0"><i class="bi bi-person-vcard me-2 text-primary"></i>Datos del cliente</h5></div>
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-5">
+                    <label asp-for="ClienteDni" class="form-label">DNI del cliente <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                        <input asp-for="ClienteDni" id="clienteDni" class="form-control" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="Ingrese 8 dígitos" />
+                        <span id="clienteSpinner" class="input-group-text d-none" aria-label="Consultando cliente"><span class="spinner-border spinner-border-sm text-primary" role="status"></span></span>
+                        <button type="button" id="cambiarCliente" class="btn btn-outline-secondary d-none" title="Cambiar cliente"><i class="bi bi-pencil"></i></button>
+                    </div>
+                    <input asp-for="Prestamo.PrestamoClienteId" id="clienteId" type="hidden" />
+                    <div id="clienteMensaje" class="form-text" aria-live="polite">Ingrese el DNI para cargar los datos del cliente.</div>
+                    <span asp-validation-for="Prestamo.PrestamoClienteId" class="text-danger small mt-1 d-block"></span>
+                </div>
+                <div class="col-lg-7">
+                    <div id="clienteEstado" class="client-panel" aria-live="polite">
+                        <div class="client-panel__empty"><i class="bi bi-person-check me-2"></i>Los datos del cliente aparecerán aquí.</div>
+                        <div id="clienteCargando" class="d-none"><span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>Consultando cliente...</div>
+                        <div id="clienteDatos" class="row g-2 d-none">
+                            <div class="col-md-4"><small class="text-muted d-block">Nombre completo</small><span id="clienteNombre" class="fw-semibold"></span></div>
+                            <div class="col-md-4"><small class="text-muted d-block">Teléfono</small><span id="clienteTelefono"></span></div>
+                            <div class="col-md-4"><small class="text-muted d-block">Correo</small><span id="clienteCorreo"></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card shadow-sm mb-4">
+        <div class="card-header bg-transparent py-3"><h5 class="mb-0"><i class="bi bi-file-earmark-text me-2 text-primary"></i>Condiciones del préstamo</h5></div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Prestamo.PrestamoTipoPrestamo" class="form-label">Tipo de préstamo <span class="text-danger">*</span></label>
+                    <select asp-for="Prestamo.PrestamoTipoPrestamo" class="form-select"><option value="0">Seleccione</option>@foreach (var item in Model.TiposPrestamo) { <option value="@((int)item)">@item</option> }</select>
+                    <span asp-validation-for="Prestamo.PrestamoTipoPrestamo" class="text-danger small mt-1 d-block"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Prestamo.PrestamoMoneda" class="form-label">Moneda <span class="text-danger">*</span></label>
+                    <select asp-for="Prestamo.PrestamoMoneda" class="form-select"><option value="0">Seleccione</option>@foreach (var item in Model.Monedas) { <option value="@((int)item)">@item</option> }</select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Prestamo.PrestamoMonto" class="form-label">Monto solicitado <span class="text-danger">*</span></label>
+                    <div class="input-group"><span class="input-group-text">S/</span><input asp-for="Prestamo.PrestamoMonto" class="form-control text-end" step="0.01" min="0.01" placeholder="0.00" /></div>
+                    <span asp-validation-for="Prestamo.PrestamoMonto" class="text-danger small mt-1 d-block"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Prestamo.PrestamoPlazoMeses" class="form-label">Número de cuotas <span class="text-danger">*</span></label>
+                    <div class="input-group"><input asp-for="Prestamo.PrestamoPlazoMeses" class="form-control text-end" min="1" /><span class="input-group-text">meses</span></div>
+                    <span asp-validation-for="Prestamo.PrestamoPlazoMeses" class="text-danger small mt-1 d-block"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Prestamo.PrestamoTea" class="form-label">TEA <span class="text-danger">*</span></label>
+                    <div class="input-group"><input asp-for="Prestamo.PrestamoTea" class="form-control text-end" step="0.000001" min="0" placeholder="0.00" /><span class="input-group-text">%</span></div>
+                    <span class="form-text">Ingrese la tasa anual expresada como decimal.</span>
+                    <span asp-validation-for="Prestamo.PrestamoTea" class="text-danger small mt-1 d-block"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Prestamo.PrestamoModalidadPago" class="form-label">Modalidad de pago <span class="text-danger">*</span></label>
+                    <select asp-for="Prestamo.PrestamoModalidadPago" class="form-select"><option value="0">Seleccione</option>@foreach (var item in Model.ModalidadesPago) { <option value="@((int)item)">@item</option> }</select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Prestamo.PrestamoFechaDesembolso" class="form-label">Fecha de desembolso <span class="text-danger">*</span></label>
+                    <input asp-for="Prestamo.PrestamoFechaDesembolso" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="Prestamo.PrestamoFechaDesembolso" class="text-danger small mt-1 d-block"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card shadow-sm mb-4">
+        <div class="card-header bg-transparent py-3"><h5 class="mb-0"><i class="bi bi-chat-left-text me-2 text-primary"></i>Datos adicionales</h5></div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6"><label asp-for="Prestamo.PrestamoGarantia" class="form-label">Garantía asociada</label><input asp-for="Prestamo.PrestamoGarantia" class="form-control" placeholder="Describa la garantía" /></div>
+                <div class="col-md-6"><label asp-for="Prestamo.PrestamoDestinoCredito" class="form-label">Destino del crédito</label><input asp-for="Prestamo.PrestamoDestinoCredito" class="form-control" placeholder="Ej. Capital de trabajo" /></div>
+                <div class="col-12"><label asp-for="Prestamo.PrestamoObservaciones" class="form-label">Observaciones</label><textarea asp-for="Prestamo.PrestamoObservaciones" class="form-control" rows="3"></textarea></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="d-flex justify-content-end gap-2">
+        <a asp-page="Index" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" id="registrarPrestamo" class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>Registrar préstamo</button>
+    </div>
+</form>
+
+<script>
+    (() => {
+        const formulario = document.getElementById('prestamoForm');
+        const dni = document.getElementById('clienteDni');
+        const spinner = document.getElementById('clienteSpinner');
+        const clienteId = document.getElementById('clienteId');
+        const mensaje = document.getElementById('clienteMensaje');
+        const datos = document.getElementById('clienteDatos');
+        const vacio = document.querySelector('.client-panel__empty');
+        const estado = document.getElementById('clienteEstado');
+        const cargando = document.getElementById('clienteCargando');
+        const cambiar = document.getElementById('cambiarCliente');
+        const nombre = document.getElementById('clienteNombre');
+        const telefono = document.getElementById('clienteTelefono');
+        const correo = document.getElementById('clienteCorreo');
+
+        function limpiarCliente() {
+            clienteId.value = '0';
+            datos.classList.add('d-none');
+            cargando.classList.add('d-none');
+            cambiar.classList.add('d-none');
+            estado.classList.remove('is-valid', 'is-invalid');
+            dni.classList.remove('is-valid', 'is-invalid');
+            dni.disabled = false;
+            nombre.textContent = telefono.textContent = correo.textContent = '';
+        }
+
+        async function buscarCliente() {
+            const valor = dni.value.trim();
+            limpiarCliente();
+
+            if (!valor) {
+                mensaje.textContent = 'Ingrese el DNI para cargar los datos del cliente.';
+                mensaje.className = 'form-text';
+                return;
+            }
+
+            mensaje.textContent = 'Buscando cliente...';
+            mensaje.className = 'form-text';
+            cargando.classList.remove('d-none');
+            spinner.classList.remove('d-none');
+            try {
+                const respuesta = await fetch(`?handler=BuscarCliente&dni=${encodeURIComponent(valor)}`);
+                const resultado = await respuesta.json();
+                if (!resultado.encontrado || !resultado.activo) {
+                    mensaje.textContent = resultado.mensaje;
+                    mensaje.className = 'form-text text-danger';
+                    dni.classList.add('is-invalid');
+                    estado.classList.add('is-invalid');
+                    return;
+                }
+
+                clienteId.value = resultado.cliente.id;
+                nombre.textContent = `${resultado.cliente.nombres} ${resultado.cliente.apellidos}`;
+                telefono.textContent = resultado.cliente.telefono || 'No registrado';
+                correo.textContent = resultado.cliente.correo || 'No registrado';
+                datos.classList.remove('d-none');
+                vacio.classList.add('d-none');
+                dni.classList.add('is-valid');
+                estado.classList.add('is-valid');
+                dni.disabled = true;
+                cambiar.classList.remove('d-none');
+                mensaje.textContent = 'Cliente encontrado y activo.';
+                mensaje.className = 'form-text text-success';
+            } catch {
+                mensaje.textContent = 'No fue posible consultar el cliente.';
+                mensaje.className = 'form-text text-danger';
+                dni.classList.add('is-invalid');
+            } finally {
+                cargando.classList.add('d-none');
+                spinner.classList.add('d-none');
+            }
+        }
+
+        dni.addEventListener('blur', buscarCliente);
+        dni.addEventListener('change', buscarCliente);
+        cambiar.addEventListener('click', () => {
+            limpiarCliente();
+            vacio.classList.remove('d-none');
+            mensaje.textContent = 'Ingrese el DNI para cargar los datos del cliente.';
+            dni.focus();
+        });
+
+        formulario.addEventListener('submit', () => {
+            dni.disabled = false;
+        });
+    })();
+</script>

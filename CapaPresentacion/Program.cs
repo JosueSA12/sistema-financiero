@@ -22,6 +22,7 @@ builder.Services.AddDbContext<FinancieroDbContext>(options =>
 // REGISTRAR REPOSITORIOS
 // =============================================
 builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IPrestamoRepository, PrestamoRepository>();
 builder.Services.AddScoped<ICronogramaRepository, CronogramaRepository>();
 
@@ -36,6 +37,7 @@ builder.Services.AddScoped<ICronogramaService, CronogramaService>();
 // REGISTRAR SERVICIOS DE APLICACIÓN 
 // =============================================
 builder.Services.AddScoped<ClienteAppService>();
+builder.Services.AddScoped<UsuarioAppService>();
 builder.Services.AddScoped<PrestamoAppService>();
 builder.Services.AddScoped<CronogramaAppService>();
 
@@ -43,6 +45,7 @@ builder.Services.AddScoped<CronogramaAppService>();
 // Mappers
 builder.Services.AddScoped<PrestamoMapper>();
 builder.Services.AddScoped<CronogramaMapper>();
+builder.Services.AddScoped<PrestamoCrearValidator>();
 
 // Validators
 builder.Services.AddScoped<IValidator<PrestamoCrearDTO>, PrestamoCrearValidator>();

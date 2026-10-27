@@ -32,6 +32,9 @@ namespace CapaServicios.Implementations
         {
             try
             {
+                if (usuarioId <= 0)
+                    return (false, "RN-07: Debe iniciar sesión como Analista de Crédito", 0);
+
                 // RN-01: cliente registrado y activo
                 var cliente = await _clienteRepository.GetClienteByIdAsync(prestamo.PrestamoClienteId);
                 if (cliente == null)
@@ -59,6 +62,7 @@ namespace CapaServicios.Implementations
 
                 // Asignar valores por defecto
                 prestamo.PrestamoEstado = EstadoPrestamo.Vigente;
+                prestamo.PrestamoSaldoPendiente = prestamo.PrestamoMonto;
                 prestamo.PrestamoFechaRegistro = DateTime.Now;
                 var id = await _prestamoRepository.CrearAsync(prestamo);
                 return (true, "Préstamo registrado correctamente", id);
@@ -91,13 +95,13 @@ namespace CapaServicios.Implementations
         public bool ValidarCamposObligatorios(Prestamo p)
         {
             return p.PrestamoClienteId > 0
-                && p.PrestamoTipo != 0
+                && Enum.IsDefined(typeof(TipoPrestamo), p.PrestamoTipo)
                 && p.PrestamoMonto > 0
                 && p.PrestamoPlazoMeses > 0
                 && p.PrestamoTea > 0
-                && p.PrestamoModalidadPago != 0
+                && p.PrestamoModalidadPago == ModalidadPago.Mensual
                 && p.PrestamoFechaDesembolso != default
-                && p.PrestamoMoneda != 0;
+                && Enum.IsDefined(typeof(Moneda), p.PrestamoMoneda);
         }
 
         public bool ValidarMonto(decimal monto)
@@ -133,9 +137,12 @@ namespace CapaServicios.Implementations
                 case TipoPrestamo.Microempresa:
                     if (p.PrestamoPlazoMeses < 3 || p.PrestamoPlazoMeses > 48)
                         return (false, true, "RN-05: Para microempresa el plazo debe ser entre 3 y 48 meses");
-                    if (p.PrestamoTea < 0.15m || p.PrestamoTea > 1.00m)
-                        return (true, false, "RN-05: La TEA para microempresa debe estar entre 15% y 100%");
+                    if (p.PrestamoTea < 0.15m || p.PrestamoTea >= 1.00m)
+                        return (true, false, "RN-05: La TEA para microempresa debe ser mayor o igual a 15% y menor a 100%");
                     break;
+
+                default:
+                    return (false, false, "RN-05: El tipo de préstamo no es válido");
             }
             return (true, true, string.Empty);
         }

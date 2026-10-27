@@ -47,9 +47,16 @@ namespace CapaServicios.Implementations
                 var cuotaFija = CalcularCuota(prestamo.PrestamoMonto, tem, prestamo.PrestamoPlazoMeses);
                 var cuotas = GenerarCuotas(prestamo, tem, cuotaFija);
 
+                var totalAmortizado = Math.Round(cuotas.Sum(c => c.Amortizacion), 2, MidpointRounding.AwayFromZero);
+                var saldoFinal = cuotas.LastOrDefault()?.SaldoPendiente ?? prestamo.PrestamoMonto;
+                if (totalAmortizado != Math.Round(prestamo.PrestamoMonto, 2, MidpointRounding.AwayFromZero)
+                    || saldoFinal != 0)
+                {
+                    return (false, "CA-07: El cronograma no es consistente con el monto del préstamo", new List<CuotaPrestamo>());
+                }
+
                 // RN-07: guardar y asociar al préstamo
-                await _cronogramaRepository.EliminarCuotasAsync(prestamoId);
-                await _cronogramaRepository.GuardarCuotasAsync(prestamoId, cuotas);
+                await _cronogramaRepository.ReemplazarCuotasAsync(prestamoId, cuotas);
 
                 return (true, "Cronograma generado correctamente", cuotas);
             }
@@ -79,6 +86,14 @@ namespace CapaServicios.Implementations
                 return (false, "RN-09: El plazo del préstamo es inválido");
             if (p.PrestamoTea <= 0 || p.PrestamoTea >= 1)
                 return (false, "RN-09: La TEA es inválida");
+            if (p.PrestamoFechaDesembolso == default)
+                return (false, "RN-09: La fecha de desembolso es inválida");
+            if (!Enum.IsDefined(typeof(TipoPrestamo), p.PrestamoTipo))
+                return (false, "RN-09: El tipo de préstamo es inválido");
+            if (p.PrestamoModalidadPago != ModalidadPago.Mensual)
+                return (false, "RN-09: La modalidad de pago es inválida");
+            if (!Enum.IsDefined(typeof(Moneda), p.PrestamoMoneda))
+                return (false, "RN-09: La moneda es inválida");
             return (true, string.Empty);
         }
 

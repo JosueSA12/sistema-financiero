@@ -15,67 +15,56 @@ namespace CapaPersistencia.Repositories
         }
         public async Task EliminarCuotasAsync(int prestamoId)
         {
-            using var conn = _context.Database.GetDbConnection();
-            await conn.OpenAsync();
-            using var cmd = conn.CreateCommand();
-            cmd.CommandText = "spCronogramasEliminarPorPrestamo";
-            cmd.CommandType = System.Data.CommandType.StoredProcedure;
-            var p = cmd.CreateParameter(); p.ParameterName = "@CuotaPrestamoPrestamoId"; p.Value = prestamoId; cmd.Parameters.Add(p);
-            await cmd.ExecuteNonQueryAsync();
+            var cuotas = await _context.CuotasPrestamo
+                .Where(c => c.PrestamoId == prestamoId)
+                .ToListAsync();
+            _context.CuotasPrestamo.RemoveRange(cuotas);
+            await _context.SaveChangesAsync();
         }
 
         public async Task GuardarCuotasAsync(int prestamoId, IEnumerable<CuotaPrestamo> cuotas)
         {
-            using var conn = _context.Database.GetDbConnection();
-            await conn.OpenAsync();
             foreach (var cuota in cuotas)
             {
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "spCronogramasGuardar";
-                cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                cuota.PrestamoId = prestamoId;
+                await _context.CuotasPrestamo.AddAsync(cuota);
+            }
+            await _context.SaveChangesAsync();
+        }
 
-                var pPrestamo = cmd.CreateParameter(); pPrestamo.ParameterName = "@CuotaPrestamoPrestamoId"; pPrestamo.Value = prestamoId; cmd.Parameters.Add(pPrestamo);
-                var pNumero = cmd.CreateParameter(); pNumero.ParameterName = "@CuotaPrestamoNumero"; pNumero.Value = cuota.NumeroCuota; cmd.Parameters.Add(pNumero);
-                var pFecha = cmd.CreateParameter(); pFecha.ParameterName = "@CuotaPrestamoFechaVencimiento"; pFecha.Value = cuota.FechaVencimiento; cmd.Parameters.Add(pFecha);
-                var pSaldoAnt = cmd.CreateParameter(); pSaldoAnt.ParameterName = "@CuotaPrestamoSaldoAnterior"; pSaldoAnt.Value = cuota.SaldoAnterior; cmd.Parameters.Add(pSaldoAnt);
-                var pInteres = cmd.CreateParameter(); pInteres.ParameterName = "@CuotaPrestamoInteres"; pInteres.Value = cuota.Interes; cmd.Parameters.Add(pInteres);
-                var pAmort = cmd.CreateParameter(); pAmort.ParameterName = "@CuotaPrestamoAmortizacion"; pAmort.Value = cuota.Amortizacion; cmd.Parameters.Add(pAmort);
-                var pCuota = cmd.CreateParameter(); pCuota.ParameterName = "@CuotaPrestamoCuota"; pCuota.Value = cuota.Cuota; cmd.Parameters.Add(pCuota);
-                var pSaldoPend = cmd.CreateParameter(); pSaldoPend.ParameterName = "@CuotaPrestamoSaldoPendiente"; pSaldoPend.Value = cuota.SaldoPendiente; cmd.Parameters.Add(pSaldoPend);
+        public async Task ReemplazarCuotasAsync(int prestamoId, IEnumerable<CuotaPrestamo> cuotas)
+        {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                var existentes = await _context.CuotasPrestamo
+                    .Where(c => c.PrestamoId == prestamoId)
+                    .ToListAsync();
+                _context.CuotasPrestamo.RemoveRange(existentes);
 
-                await cmd.ExecuteNonQueryAsync();
+                foreach (var cuota in cuotas)
+                {
+                    cuota.PrestamoId = prestamoId;
+                    await _context.CuotasPrestamo.AddAsync(cuota);
+                }
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
             }
         }
 
         public async Task<IEnumerable<CuotaPrestamo>> ObtenerPorPrestamoAsync(int prestamoId)
         {
             var cuotas = new List<CuotaPrestamo>();
-            using var conn = _context.Database.GetDbConnection();
-            await conn.OpenAsync();
-            using var cmd = conn.CreateCommand();
-            cmd.CommandText = "spCronogramasConsultarPorPrestamo";
-            cmd.CommandType = System.Data.CommandType.StoredProcedure;
-            var p = cmd.CreateParameter(); p.ParameterName = "@CuotaPrestamoPrestamoId"; p.Value = prestamoId; cmd.Parameters.Add(p);
-
-            using var reader = await cmd.ExecuteReaderAsync();
-            while (await reader.ReadAsync())
-            {
-                var c = new CuotaPrestamo
-                {
-                    CuotaPrestamoId = reader.GetInt32(reader.GetOrdinal("CuotaPrestamoId")),
-                    PrestamoId = reader.GetInt32(reader.GetOrdinal("CuotaPrestamoPrestamoId")),
-                    NumeroCuota = reader.GetInt32(reader.GetOrdinal("CuotaPrestamoNumero")),
-                    FechaVencimiento = reader.GetDateTime(reader.GetOrdinal("CuotaPrestamoFechaVencimiento")),
-                    SaldoAnterior = reader.GetDecimal(reader.GetOrdinal("CuotaPrestamoSaldoAnterior")),
-                    Interes = reader.GetDecimal(reader.GetOrdinal("CuotaPrestamoInteres")),
-                    Amortizacion = reader.GetDecimal(reader.GetOrdinal("CuotaPrestamoAmortizacion")),
-                    Cuota = reader.GetDecimal(reader.GetOrdinal("CuotaPrestamoCuota")),
-                    SaldoPendiente = reader.GetDecimal(reader.GetOrdinal("CuotaPrestamoSaldoPendiente"))
-                };
-                cuotas.Add(c);
-            }
-
-            return cuotas;
+            return await _context.CuotasPrestamo
+                .Where(c => c.PrestamoId == prestamoId)
+                .OrderBy(c => c.NumeroCuota)
+                .ToListAsync();
         }
     }
 }

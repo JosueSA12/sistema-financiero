@@ -278,10 +278,10 @@
         <button id="btnLimpiar" class="btn-limpiar">Limpiar</button>
     </div>
 
-    <div class="resultados-info">Mostrando <strong id="contadorVisible">@Model.Clientes?.Count() ?? 0</strong> clientes</div>
+    <div class="resultados-info">Mostrando <strong id="contadorVisible">@(Model.Clientes?.Count() ?? 0)</strong> clientes</div>
 
     <div class="tabla-clientes">
-        <table class="table mb-0">
+        <table class="table table-hover table-striped align-middle mb-0">
             <thead>
                 <tr>
                     <th>#</th>

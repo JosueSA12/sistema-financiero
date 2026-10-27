@@ -27,16 +27,16 @@ namespace CapaPresentacion.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Crear(PrestamoCrearDTO dto)
         {
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId") ?? 2; // Simulación
+            var usuarioId = HttpContext.Session.GetInt32("UsuarioId") ?? 0;
 
-            var prestamoId = await _prestamoAppService.RegistrarAsync(dto, usuarioId);
-            if (prestamoId > 0)
+            var resultado = await _prestamoAppService.RegistrarAsync(dto, usuarioId);
+            if (resultado.Exito)
             {
-                TempData["Success"] = "Préstamo registrado correctamente";
-                return RedirectToAction("Index", "Home");
+                TempData["Success"] = resultado.Mensaje;
+                return Redirect($"/Prestamos/Details/{resultado.PrestamoId}");
             }
 
-            TempData["Error"] = "No fue posible registrar el préstamo";
+            TempData["Error"] = resultado.Mensaje;
             return View(dto);
         }
 

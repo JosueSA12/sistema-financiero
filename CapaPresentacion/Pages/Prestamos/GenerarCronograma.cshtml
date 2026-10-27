@@ -1,1 +1,39 @@
-@* Página: Generar Cronograma*@
+@page "{id:int}"
+@model CapaPresentacion.Pages.Prestamos.GenerarCronogramaModel
+@using CapaDominio.Enums
+@{
+    ViewData["Title"] = "Generar cronograma de pagos";
+}
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <div class="text-muted small mb-1"><i class="bi bi-chevron-left"></i> Detalle del préstamo</div>
+        <h2 class="mb-1">Cronograma de pagos</h2>
+        <p class="text-muted mb-0">Genere o consulte la distribución de cada cuota del préstamo.</p>
+    </div>
+    <span class="badge bg-light text-dark border"><i class="bi bi-calendar-check me-1 text-primary"></i>@Model.Prestamo?.PrestamoPlazoMeses cuotas</span>
+</div>
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-sm-6 col-lg-3"><div class="detail-metric"><span class="detail-metric__label">Monto</span><strong>@Model.Prestamo?.PrestamoMoneda @Model.Prestamo?.PrestamoMonto.ToString("N2")</strong></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="detail-metric"><span class="detail-metric__label">Plazo</span><strong>@Model.Prestamo?.PrestamoPlazoMeses cuotas</strong></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="detail-metric"><span class="detail-metric__label">TEA</span><strong>@((Model.Prestamo?.PrestamoTea * 100)?.ToString("N2"))%</strong></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="detail-metric"><span class="detail-metric__label">Desembolso</span><strong>@Model.Prestamo?.PrestamoFechaDesembolso.ToString("dd/MM/yyyy")</strong></div></div>
+        </div>
+    </div>
+</div>
+<form method="post" class="mb-4"><button type="submit" class="btn btn-primary"><i class="bi bi-arrow-repeat me-1"></i>@(Model.Cronograma?.CronogramaCuotas.Count > 0 ? "Regenerar cronograma" : "Generar cronograma")</button><a asp-page="Details" asp-route-id="@Model.PrestamoId" class="btn btn-outline-secondary ms-2"><i class="bi bi-arrow-left me-1"></i>Volver al detalle</a></form>
+
+@if (Model.Cronograma?.CronogramaCuotas.Count > 0)
+{
+    var ultimaCuota = Model.Cronograma.CronogramaCuotas.Last();
+    <div class="table-responsive card shadow-sm">
+        <table class="table table-bordered table-striped table-sm align-middle mb-0 schedule-table">
+            <caption class="visually-hidden">Cronograma de pagos del préstamo</caption>
+            <thead><tr><th class="text-center">N.° cuota</th><th class="text-center">Vencimiento</th><th class="text-end">Saldo anterior</th><th class="text-end">Interés</th><th class="text-end">Amortización</th><th class="text-end">Cuota</th><th class="text-end">Saldo pendiente</th></tr></thead>
+            <tbody>@foreach (var cuota in Model.Cronograma.CronogramaCuotas) { <tr class="@(cuota == ultimaCuota && cuota.CuotaSaldoPendiente == 0 ? "table-success" : string.Empty)"><td class="text-center fw-semibold">@cuota.CuotaNumeroCuota</td><td class="text-center">@cuota.CuotaFechaVencimiento.ToString("dd/MM/yyyy")</td><td class="text-end">@Model.Prestamo?.PrestamoMoneda @cuota.CuotaSaldoAnterior.ToString("N2")</td><td class="text-end">@Model.Prestamo?.PrestamoMoneda @cuota.CuotaInteres.ToString("N2")</td><td class="text-end">@Model.Prestamo?.PrestamoMoneda @cuota.CuotaAmortizacion.ToString("N2")</td><td class="text-end fw-semibold">@Model.Prestamo?.PrestamoMoneda @cuota.CuotaCuota.ToString("N2")</td><td class="text-end">@Model.Prestamo?.PrestamoMoneda @cuota.CuotaSaldoPendiente.ToString("N2")</td></tr> }</tbody>
+        </table>
+    </div>
+}

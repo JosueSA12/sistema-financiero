@@ -1,1 +1,41 @@
-@* Página: Detalles del préstamo *@
+@page "{id:int}"
+@model CapaPresentacion.Pages.Prestamos.DetailsModel
+@{
+    ViewData["Title"] = "Detalle del préstamo";
+}
+
+<div class="page-heading d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <div class="text-muted small mb-1"><i class="bi bi-chevron-left"></i> Préstamos</div>
+        <h2 class="mb-1"><i class="bi bi-file-earmark-text text-primary me-2"></i>Detalle del préstamo</h2>
+        <p class="text-muted mb-0">Consulta las condiciones y el estado de la operación.</p>
+    </div>
+    <span class="badge rounded-pill bg-success-subtle text-success-emphasis px-3 py-2"><i class="bi bi-check-circle me-1"></i>@Model.Prestamo?.PrestamoEstado</span>
+</div>
+
+<div class="card shadow-sm mb-4 overflow-hidden">
+    <div class="card-header bg-primary text-white py-3"><h5 class="mb-0"><i class="bi bi-person-circle me-2"></i>@Model.Prestamo?.PrestamoClienteNombre</h5></div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3"><div class="detail-metric"><span class="detail-metric__label">Monto solicitado</span><strong class="fs-5">@Model.Prestamo?.PrestamoMoneda @Model.Prestamo?.PrestamoMonto.ToString("N2")</strong></div></div>
+            <div class="col-md-3"><div class="detail-metric"><span class="detail-metric__label">Tipo de préstamo</span><strong>@Model.Prestamo?.PrestamoTipoPrestamo</strong></div></div>
+            <div class="col-md-3"><div class="detail-metric"><span class="detail-metric__label">Plazo</span><strong>@Model.Prestamo?.PrestamoPlazoMeses cuotas</strong></div></div>
+            <div class="col-md-3"><div class="detail-metric"><span class="detail-metric__label">TEA</span><strong class="fs-5">@((Model.Prestamo?.PrestamoTea * 100)?.ToString("N2"))%</strong></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-transparent py-3"><h5 class="mb-0">Información adicional</h5></div>
+    <div class="card-body">
+        <dl class="row mb-0 detail-list">
+            <dt class="col-sm-4">Modalidad de pago</dt><dd class="col-sm-8">@Model.Prestamo?.PrestamoModalidadPago</dd>
+            <dt class="col-sm-4">Fecha de desembolso</dt><dd class="col-sm-8">@Model.Prestamo?.PrestamoFechaDesembolso.ToString("dd/MM/yyyy")</dd>
+            <dt class="col-sm-4">Moneda</dt><dd class="col-sm-8">@Model.Prestamo?.PrestamoMoneda</dd>
+        </dl>
+        <div class="mt-4 d-flex flex-wrap gap-2">
+            <a asp-page="GenerarCronograma" asp-route-id="@Model.Prestamo?.PrestamoId" class="btn btn-primary"><i class="bi bi-calendar3 me-1"></i>@(Model.TieneCronograma ? "Ver cronograma" : "Generar cronograma")</a>
+            <a asp-page="Index" class="btn btn-outline-secondary">Volver a préstamos</a>
+        </div>
+    </div>
+</div>

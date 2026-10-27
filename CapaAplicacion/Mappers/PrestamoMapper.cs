@@ -29,7 +29,9 @@ namespace CapaAplicacion.Mappers
             {
                 PrestamoId = entity.PrestamoId,
                 PrestamoClienteId = entity.PrestamoClienteId,
-                PrestamoClienteNombre = entity.PrestamoCliente?.ClienteNombres + " " + entity.PrestamoCliente?.ClienteApellidos,
+                PrestamoClienteNombre = entity.PrestamoCliente == null
+                    ? string.Empty
+                    : $"{entity.PrestamoCliente.ClienteNombres} {entity.PrestamoCliente.ClienteApellidos}",
                 PrestamoTipoPrestamo = entity.PrestamoTipo,
                 PrestamoMonto = entity.PrestamoMonto,
                 PrestamoPlazoMeses = entity.PrestamoPlazoMeses,

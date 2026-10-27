@@ -1,1 +1,118 @@
-@* Página: Lista de préstamos *@
+@page
+@model CapaPresentacion.Pages.Prestamos.IndexModel
+@{
+    ViewData["Title"] = "Préstamos financieros";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Préstamos financieros</h2>
+        <p class="text-muted mb-0">Consulta de préstamos por documento de identidad.</p>
+    </div>
+    <a asp-page="Create" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Registrar préstamo</a>
+</div>
+
+<form method="get" class="card shadow-sm mb-4">
+    <div class="card-body">
+        <label asp-for="ClienteDni" class="form-label fw-semibold">Buscar cliente por DNI</label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person-vcard"></i></span>
+            <input asp-for="ClienteDni" id="consultaDni" class="form-control" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="Ingrese 8 dígitos" />
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Consultar</button>
+        </div>
+        <div id="consultaMensaje" class="form-text">Ingrese un DNI para consultar al cliente.</div>
+    </div>
+</form>
+
+@if (!string.IsNullOrWhiteSpace(Model.ClienteDni) && Model.Cliente == null)
+{
+    <div class="alert alert-warning shadow-sm"><i class="bi bi-exclamation-circle me-2"></i>No existe un cliente con el DNI ingresado.</div>
+}
+else if (Model.Cliente != null)
+{
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0"><i class="bi bi-person-check text-primary me-2"></i>Cliente encontrado</h5>
+            <span class="badge @(Model.Cliente.ClienteEstaActivo ? "bg-success-subtle text-success-emphasis" : "bg-danger-subtle text-danger-emphasis")">
+                @(Model.Cliente.ClienteEstaActivo ? "Activo" : "Inactivo")
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12">
+                    <span class="detail-metric__label">Nombre completo</span>
+                    <strong class="fs-5 d-block">@Model.Cliente.ClienteNombres @Model.Cliente.ClienteApellidos</strong>
+                </div>
+                <div class="col-sm-4">
+                    <span class="detail-metric__label"><i class="bi bi-person-vcard me-1"></i>DNI</span>
+                    <span class="d-block fw-semibold">@Model.Cliente.ClienteNumeroDocumento</span>
+                </div>
+                <div class="col-sm-4">
+                    <span class="detail-metric__label"><i class="bi bi-telephone me-1"></i>Teléfono</span>
+                    <span class="d-block">@(string.IsNullOrWhiteSpace(Model.Cliente.ClienteTelefono) ? "No registrado" : Model.Cliente.ClienteTelefono)</span>
+                </div>
+                <div class="col-sm-4">
+                    <span class="detail-metric__label"><i class="bi bi-envelope me-1"></i>Correo electrónico</span>
+                    <span class="d-block text-break">@(string.IsNullOrWhiteSpace(Model.Cliente.ClienteCorreo) ? "No registrado" : Model.Cliente.ClienteCorreo)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (Model.Cliente?.ClienteEstaActivo == true && !Model.Prestamos.Any())
+{
+    <div class="alert alert-info shadow-sm"><i class="bi bi-info-circle me-2"></i>El cliente no tiene préstamos registrados.</div>
+}
+else if (Model.Cliente?.ClienteEstaActivo == true)
+{
+    <div class="card shadow-sm">
+        <div class="card-header bg-transparent py-3"><h5 class="mb-0">Préstamos del cliente</h5></div>
+        <div class="table-responsive">
+        <table class="table table-hover table-striped align-middle mb-0">
+            <thead><tr><th>Tipo</th><th>Monto</th><th>Plazo</th><th>TEA</th><th>Desembolso</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var prestamo in Model.Prestamos)
+            {
+                <tr>
+                    <td>@prestamo.PrestamoTipoPrestamo</td>
+                    <td>@prestamo.PrestamoMoneda @prestamo.PrestamoMonto.ToString("N2")</td>
+                    <td>@prestamo.PrestamoPlazoMeses cuotas</td>
+                    <td>@((prestamo.PrestamoTea * 100).ToString("N2"))%</td>
+                    <td>@prestamo.PrestamoFechaDesembolso.ToString("dd/MM/yyyy")</td>
+                    <td>@prestamo.PrestamoEstado</td>
+                    <td class="text-nowrap">
+                        <a asp-page="Details" asp-route-id="@prestamo.PrestamoId" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye me-1"></i>Detalle</a>
+                        <a asp-page="GenerarCronograma" asp-route-id="@prestamo.PrestamoId" class="btn btn-sm btn-outline-primary"><i class="bi bi-calendar3 me-1"></i>Cronograma</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    </div>
+}
+
+<script>
+    (() => {
+        const dni = document.getElementById('consultaDni');
+        const mensaje = document.getElementById('consultaMensaje');
+        if (!dni) return;
+
+        dni.addEventListener('blur', async () => {
+            const valor = dni.value.trim();
+            if (!valor) return;
+            try {
+                const respuesta = await fetch(`?handler=BuscarCliente&dni=${encodeURIComponent(valor)}`);
+                const resultado = await respuesta.json();
+                mensaje.textContent = resultado.encontrado
+                    ? (resultado.activo ? `${resultado.cliente.nombres} ${resultado.cliente.apellidos} encontrado.` : resultado.mensaje)
+                    : resultado.mensaje;
+                mensaje.className = resultado.encontrado && resultado.activo ? 'form-text text-success' : 'form-text text-danger';
+            } catch {
+                mensaje.textContent = 'No fue posible consultar el cliente.';
+                mensaje.className = 'form-text text-danger';
+            }
+        });
+    })();
+</script>
