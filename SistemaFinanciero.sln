@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.14.37614.0
+# Visual Studio Version 18
+VisualStudioVersion = 18.10.12224.181 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CapaDominio", "CapaDominio\CapaDominio.csproj", "{31373F7E-6545-4A9E-9A8A-F71B48172A4A}"
 EndProject
@@ -12,6 +12,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CapaAplicacion", "CapaAplicacion\CapaAplicacion.csproj", "{BB4BBBBB-3457-4E30-8014-5972605BD5FA}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CapaPresentacion", "CapaPresentacion\CapaPresentacion.csproj", "{10C98D83-49EB-4107-B8C7-26D186FF524C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SistemaFinancieroTests", "SistemaFinancieroTests\SistemaFinancieroTests.csproj", "{E0721D61-B9AF-4F6F-A4AF-97BA7FA4B261}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -83,6 +85,18 @@ Global
 		{10C98D83-49EB-4107-B8C7-26D186FF524C}.Release|x64.Build.0 = Release|Any CPU
 		{10C98D83-49EB-4107-B8C7-26D186FF524C}.Release|x86.ActiveCfg = Release|Any CPU
 		{10C98D83-49EB-4107-B8C7-26D186FF524C}.Release|x86.Build.0 = Release|Any CPU
+		{E0721D61-B9AF-4F6F-A4AF-97BA7FA4B261}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E0721D61-B9AF-4F6F-A4AF-97BA7FA4B261}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E0721D61-B9AF-4F6F-A4AF-97BA7FA4B261}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{E0721D61-B9AF-4F6F-A4AF-97BA7FA4B261}.Debug|x64.Build.0 = Debug|Any CPU
+		{E0721D61-B9AF-4F6F-A4AF-97BA7FA4B261}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{E0721D61-B9AF-4F6F-A4AF-97BA7FA4B261}.Debug|x86.Build.0 = Debug|Any CPU
+		{E0721D61-B9AF-4F6F-A4AF-97BA7FA4B261}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E0721D61-B9AF-4F6F-A4AF-97BA7FA4B261}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E0721D61-B9AF-4F6F-A4AF-97BA7FA4B261}.Release|x64.ActiveCfg = Release|Any CPU
+		{E0721D61-B9AF-4F6F-A4AF-97BA7FA4B261}.Release|x64.Build.0 = Release|Any CPU
+		{E0721D61-B9AF-4F6F-A4AF-97BA7FA4B261}.Release|x86.ActiveCfg = Release|Any CPU
+		{E0721D61-B9AF-4F6F-A4AF-97BA7FA4B261}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
