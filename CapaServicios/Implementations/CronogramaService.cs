@@ -138,6 +138,7 @@ namespace CapaServicios.Implementations
 
                 cuotas.Add(new CuotaPrestamo
                 {
+                    PrestamoId = prestamo.PrestamoId,
                     NumeroCuota = n,
                     FechaVencimiento = prestamo.PrestamoFechaDesembolso.AddMonths(n),
                     SaldoAnterior = saldo,
