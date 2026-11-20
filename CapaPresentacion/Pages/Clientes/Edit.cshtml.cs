@@ -25,7 +25,11 @@ namespace CapaPresentacion.Pages.Clientes
         {
             var dto = await _clienteAppService.GetClienteByIdAsync(id);
             if (dto == null)
+            {
+                // V2 - CP11: avisar que el cliente no existe (RN-05)
+                TempData["Error"] = "RN-05: El cliente no existe en el sistema";
                 return RedirectToPage("/Clientes/Index");
+            }
 
             // Mapear a ClienteCrearDTO
             Cliente = new ClienteCrearDTO
@@ -35,7 +39,7 @@ namespace CapaPresentacion.Pages.Clientes
                 ClienteNombres = dto.ClienteNombres,
                 ClienteApellidos = dto.ClienteApellidos,
                 ClienteFechaNacimiento = dto.ClienteFechaNacimiento,
-                ClienteEstadoCivil = dto.ClienteEstadoCivil,
+                ClienteEstadoCivil = NormalizarEstadoCivil(dto.ClienteEstadoCivil),
                 ClienteDireccion = dto.ClienteDireccion,
                 ClienteTelefono = dto.ClienteTelefono,
                 ClienteCorreo = dto.ClienteCorreo,
@@ -48,6 +52,23 @@ namespace CapaPresentacion.Pages.Clientes
 
             ClienteId = id;
             return Page();
+        }
+
+        // V2 - CP05: los datos guardados pueden estar en femenino ("Soltera", "Casada"...)
+        // y el combo solo tiene "Soltero", "Casado"... Se convierte al valor del combo
+        // para que el estado civil no aparezca vacío al editar.
+        private static string NormalizarEstadoCivil(string? estadoCivil)
+        {
+            var valor = (estadoCivil ?? string.Empty).Trim();
+            return valor.ToLowerInvariant() switch
+            {
+                "soltera" or "soltero" or "soltero(a)" => "Soltero",
+                "casada" or "casado" or "casado(a)" => "Casado",
+                "viuda" or "viudo" or "viudo(a)" => "Viudo",
+                "divorciada" or "divorciado" or "divorciado(a)" => "Divorciado",
+                "conviviente" => "Conviviente",
+                _ => valor
+            };
         }
 
         public async Task<IActionResult> OnPostAsync()
