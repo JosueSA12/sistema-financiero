@@ -32,6 +32,12 @@ namespace CapaAplicacion.Services
             return prestamos.Select(_mapper.ToDto);
         }
 
+        public async Task<IEnumerable<PrestamoDTO>> BuscarAsync(string? numeroDocumento, int? prestamoId)
+        {
+            var prestamos = await _prestamoService.BuscarPrestamosAsync(numeroDocumento, prestamoId);
+            return prestamos.Select(_mapper.ToDto);
+        }
+
         public async Task<PrestamoDTO?> ObtenerAsync(int id)
         {
             var prestamo = await _prestamoService.GetPrestamoByIdAsync(id);

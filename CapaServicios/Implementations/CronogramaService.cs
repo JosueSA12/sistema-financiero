@@ -37,6 +37,9 @@ namespace CapaServicios.Implementations
                 if (prestamo.PrestamoEstado != EstadoPrestamo.Vigente)
                     return (false, "RN-01/CA-05: El préstamo no se encuentra vigente", new List<CuotaPrestamo>());
 
+                if (prestamo.Cuotas.Any())
+                    return (false, "El préstamo ya tiene un cronograma generado. Consulte el cronograma existente.", new List<CuotaPrestamo>());
+
                 // RN-09: validar datos
                 var (datosOk, msgDatos) = ValidarDatos(prestamo);
                 if (!datosOk)
@@ -48,22 +51,25 @@ namespace CapaServicios.Implementations
                 var cuotas = GenerarCuotas(prestamo, tem, cuotaFija);
 
                 var totalAmortizado = Math.Round(cuotas.Sum(c => c.Amortizacion), 2, MidpointRounding.AwayFromZero);
-                var saldoFinal = cuotas.LastOrDefault()?.SaldoPendiente ?? prestamo.PrestamoMonto;
-                if (totalAmortizado != Math.Round(prestamo.PrestamoMonto, 2, MidpointRounding.AwayFromZero)
+                var saldoFinal = Math.Round(cuotas.LastOrDefault()?.SaldoPendiente ?? prestamo.PrestamoMonto, 2, MidpointRounding.AwayFromZero);
+                if (cuotas.Count != prestamo.PrestamoPlazoMeses
+                    || totalAmortizado != Math.Round(prestamo.PrestamoMonto, 2, MidpointRounding.AwayFromZero)
                     || saldoFinal != 0)
                 {
                     return (false, "CA-07: El cronograma no es consistente con el monto del préstamo", new List<CuotaPrestamo>());
                 }
 
-                // RN-07: guardar y asociar al préstamo
-                await _cronogramaRepository.ReemplazarCuotasAsync(prestamoId, cuotas);
+                // RN-07: no reemplazar un cronograma ya generado
+                var guardado = await _cronogramaRepository.GuardarCuotasSiNoExisteAsync(prestamoId, cuotas);
+                if (!guardado)
+                    return (false, "El préstamo ya tiene un cronograma generado. Consulte el cronograma existente.", new List<CuotaPrestamo>());
 
                 return (true, "Cronograma generado correctamente", cuotas);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // CA-06: error durante el cálculo
-                return (false, $"Error al generar cronograma: {ex.Message}", new List<CuotaPrestamo>());
+                return (false, "No se pudo guardar el cronograma. Intente nuevamente.", new List<CuotaPrestamo>());
             }
         }
 
@@ -104,7 +110,7 @@ namespace CapaServicios.Implementations
         private decimal CalcularTEM(decimal tea)
         {
             var tem = Math.Pow((double)(1 + tea), 1.0 / 12.0) - 1;
-            return Math.Round((decimal)tem, 6, MidpointRounding.AwayFromZero);
+            return (decimal)tem;
         }
 
         // RN-04: Cuota = P * i / (1 - (1+i)^-n)
@@ -131,10 +137,10 @@ namespace CapaServicios.Implementations
 
                 // Última cuota: ajustar para que el saldo quede en 0
                 if (n == prestamo.PrestamoPlazoMeses)
-                    amortizacion = saldo;
+                    amortizacion = Math.Round(saldo, 2, MidpointRounding.AwayFromZero);
 
-                var cuota = interes + amortizacion;
-                var saldoPendiente = saldo - amortizacion;
+                var cuota = Math.Round(interes + amortizacion, 2, MidpointRounding.AwayFromZero);
+                var saldoPendiente = Math.Round(saldo - amortizacion, 2, MidpointRounding.AwayFromZero);
 
                 cuotas.Add(new CuotaPrestamo
                 {

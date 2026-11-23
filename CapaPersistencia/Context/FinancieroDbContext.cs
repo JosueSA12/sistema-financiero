@@ -120,6 +120,9 @@ namespace CapaPersistencia.Context
                 entity.Property(e => e.Amortizacion).HasColumnName("CuotaPrestamoAmortizacion");
                 entity.Property(e => e.Cuota).HasColumnName("CuotaPrestamoCuota");
                 entity.Property(e => e.SaldoPendiente).HasColumnName("CuotaPrestamoSaldoPendiente");
+                entity.HasIndex(e => new { e.PrestamoId, e.NumeroCuota })
+                      .IsUnique()
+                      .HasDatabaseName("CuotasPrestamoPrestamoNumeroUQ");
 
                 entity.Property(e => e.SaldoAnterior).HasPrecision(12, 2);
                 entity.Property(e => e.Interes).HasPrecision(12, 2);

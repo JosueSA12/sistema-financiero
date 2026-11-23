@@ -24,6 +24,12 @@ public class IndexModel : PageModel
 
     public async Task OnGetAsync()
     {
+        if (string.IsNullOrWhiteSpace(ClienteDni))
+        {
+            Prestamos = await _prestamoAppService.BuscarAsync(null, null);
+            return;
+        }
+
         await CargarPorDniAsync(ClienteDni);
     }
 

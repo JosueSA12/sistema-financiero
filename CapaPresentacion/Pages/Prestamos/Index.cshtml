@@ -64,10 +64,10 @@ else if (Model.Cliente != null)
 {
     <div class="alert alert-info shadow-sm"><i class="bi bi-info-circle me-2"></i>El cliente no tiene préstamos registrados.</div>
 }
-else if (Model.Cliente?.ClienteEstaActivo == true)
+else if (Model.Cliente?.ClienteEstaActivo == true || (string.IsNullOrWhiteSpace(Model.ClienteDni) && Model.Prestamos.Any()))
 {
     <div class="card shadow-sm">
-        <div class="card-header bg-transparent py-3"><h5 class="mb-0">Préstamos del cliente</h5></div>
+        <div class="card-header bg-transparent py-3"><h5 class="mb-0">@(Model.Cliente == null ? "Préstamos registrados" : "Préstamos del cliente")</h5></div>
         <div class="table-responsive">
         <table class="table table-hover table-striped align-middle mb-0">
             <thead><tr><th>Tipo</th><th>Monto</th><th>Plazo</th><th>TEA</th><th>Desembolso</th><th>Estado</th><th></th></tr></thead>
@@ -83,7 +83,7 @@ else if (Model.Cliente?.ClienteEstaActivo == true)
                     <td>@prestamo.PrestamoEstado</td>
                     <td class="text-nowrap">
                         <a asp-page="Details" asp-route-id="@prestamo.PrestamoId" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye me-1"></i>Detalle</a>
-                        <a asp-page="GenerarCronograma" asp-route-id="@prestamo.PrestamoId" class="btn btn-sm btn-outline-primary"><i class="bi bi-calendar3 me-1"></i>Cronograma</a>
+                        <a asp-page="/Cronogramas/Index" asp-route-PrestamoId="@prestamo.PrestamoId" class="btn btn-sm btn-outline-primary"><i class="bi bi-calendar3 me-1"></i>Cronograma</a>
                     </td>
                 </tr>
             }
