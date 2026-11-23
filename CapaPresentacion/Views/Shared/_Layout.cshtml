@@ -19,7 +19,7 @@
         </a>
 
         <ul class="navbar-lateral__menu" id="navbarMenu">
-            @if (Context.Session.GetString("UsuarioRol") == "Administrador")
+            @if (Context.Session.GetInt32("UsuarioId") != null)
             {
                 <li class="navbar-lateral__item">
                     <a class="navbar-lateral__link @(Context.Request.Path.StartsWithSegments("/Clientes") ? "active" : "")"

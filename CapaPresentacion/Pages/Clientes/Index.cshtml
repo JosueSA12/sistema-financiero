@@ -261,7 +261,7 @@
             </span>
         }
 
-        @if (Model.UsuarioRol == "Administrador")
+        @if (CapaDominio.Entidades.Usuario.PuedeGestionarClientes(Model.UsuarioRol))
         {
             <a asp-page="/Clientes/Create" class="btn btn-primary shadow-sm px-4">
                 <i class="bi bi-person-plus me-2"></i>Registrar Cliente

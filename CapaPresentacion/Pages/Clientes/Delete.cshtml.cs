@@ -1,3 +1,4 @@
+using CapaDominio.Entidades;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Threading.Tasks;
@@ -28,7 +29,7 @@ namespace CapaPresentacion.Pages.Clientes
             if (usuarioId == null)
                 return RedirectToAction("Login", "Auth");
 
-            if (usuarioRol != "Administrador")
+            if (!Usuario.PuedeGestionarClientes(usuarioRol))
             {
                 TempData["Error"] = "No tienes permisos para desactivar clientes.";
                 return RedirectToPage("/Clientes/Index");
@@ -54,7 +55,7 @@ namespace CapaPresentacion.Pages.Clientes
             if (usuarioId == null)
                 return RedirectToAction("Login", "Auth");
 
-            if (usuarioRol != "Administrador")
+            if (!Usuario.PuedeGestionarClientes(usuarioRol))
             {
                 TempData["Error"] = "No tienes permisos para desactivar clientes.";
                 return RedirectToPage("/Clientes/Index");

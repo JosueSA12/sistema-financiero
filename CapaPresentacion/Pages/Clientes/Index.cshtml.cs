@@ -43,7 +43,7 @@ namespace CapaPresentacion.Pages.Clientes
             if (usuarioId == null)
                 return RedirectToAction("Login", "Auth");
 
-            if (usuarioRol != "Administrador")
+            if (!CapaDominio.Entidades.Usuario.PuedeGestionarClientes(usuarioRol))
             {
                 TempData["Error"] = "No tienes permisos para desactivar clientes.";
                 return RedirectToPage();

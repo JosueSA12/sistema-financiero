@@ -1,3 +1,4 @@
+using CapaDominio.Entidades;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -27,7 +28,7 @@ namespace CapaPresentacion.Pages.Clientes
             if (usuarioId == null)
                 return RedirectToAction("Login", "Auth");
 
-            if (usuarioRol != "Administrador")
+            if (!Usuario.PuedeGestionarClientes(usuarioRol))
             {
                 TempData["Error"] = "No tienes permisos para registrar clientes.";
                 return RedirectToPage("/Clientes/Index");
@@ -44,7 +45,7 @@ namespace CapaPresentacion.Pages.Clientes
             if (usuarioId == null)
                 return RedirectToAction("Login", "Auth");
 
-            if (usuarioRol != "Administrador")
+            if (!Usuario.PuedeGestionarClientes(usuarioRol))
             {
                 TempData["Error"] = "No tienes permisos para registrar clientes.";
                 return RedirectToPage("/Clientes/Index");

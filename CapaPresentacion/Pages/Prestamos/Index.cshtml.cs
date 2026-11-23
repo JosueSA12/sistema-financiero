@@ -1,3 +1,4 @@
+using CapaDominio.Entidades;
 using CapaAplicacion.DTOs;
 using CapaAplicacion.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -30,7 +31,7 @@ public class IndexModel : PageModel
         if (usuarioId == null)
             return RedirectToAction("Login", "Auth");
 
-        if (usuarioRol != "Administrador")
+        if (!Usuario.PuedeGestionarClientes(usuarioRol))
         {
             TempData["Error"] = "No tienes permisos para acceder a la gestión de préstamos.";
             return RedirectToPage("/Clientes/Index");
@@ -58,8 +59,8 @@ public class IndexModel : PageModel
                 mensaje = "Debes iniciar sesión."
             });
 
-        if (usuarioRol != "Administrador")
-            return Forbid();
+        if (!Usuario.PuedeGestionarClientes(usuarioRol))
+            return StatusCode(403, new { encontrado = false, mensaje = "No tienes permisos." });
 
         var cliente = await _clienteAppService.GetClienteByDocumentoAsync(dni.Trim());
 

@@ -1,11 +1,19 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
+using CapaAplicacion.Services;
 
 namespace CapaPresentacion.Controllers
 {
     public class AuthController : Controller
     {
+        private readonly UsuarioAppService _usuarioAppService;
+
+        public AuthController(UsuarioAppService usuarioAppService)
+        {
+            _usuarioAppService = usuarioAppService;
+        }
+
         // Mostrar pantalla de inicio de sesión
         [HttpGet]
         public IActionResult Login()
@@ -13,31 +21,24 @@ namespace CapaPresentacion.Controllers
             return View();
         }
 
-        // Validar credenciales
+        // Validar credenciales contra la tabla Usuarios (V2 - CP12)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Login(string usuario, string password)
+        public async Task<IActionResult> Login(string usuario, string password)
         {
-            if (usuario == "admin" && password == "admin123")
-            {
-                HttpContext.Session.SetInt32("UsuarioId", 1);
-                HttpContext.Session.SetString("UsuarioRol", "Administrador");
-                HttpContext.Session.SetString("Usuario", "admin");
+            var sesion = await _usuarioAppService.IniciarSesionAsync(usuario, password);
 
-                return Redirect("/Clientes/Index");
+            if (sesion == null)
+            {
+                ViewBag.Error = "Usuario o contraseña incorrectos, o el usuario está inactivo.";
+                return View();
             }
 
-            if (usuario == "cliente" && password == "cliente123")
-            {
-                HttpContext.Session.SetInt32("UsuarioId", 2);
-                HttpContext.Session.SetString("UsuarioRol", "Cliente");
-                HttpContext.Session.SetString("Usuario", "cliente");
+            HttpContext.Session.SetInt32("UsuarioId", sesion.UsuarioId);
+            HttpContext.Session.SetString("UsuarioRol", sesion.UsuarioRol);
+            HttpContext.Session.SetString("Usuario", sesion.UsuarioNombre);
 
-                return Redirect("/Clientes/Index");
-            }
-
-            ViewBag.Error = "Usuario o contraseña incorrectos.";
-            return View();
+            return Redirect("/Clientes/Index");
         }
 
         // Cerrar sesión

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using CapaDominio.Entidades;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
 using CapaAplicacion.DTOs;
 using CapaAplicacion.Services;
@@ -36,11 +37,10 @@ namespace CapaPresentacion.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Crear(ClienteCrearDTO dto)
         {
-            // RN-07: Verificar autenticación (simulada)
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId") ?? 2; // Simulación
-            var usuarioRol = HttpContext.Session.GetString("UsuarioRol") ?? "Analista";
+            // RN-07: Verificar autenticación (V2 - CP12: ya no se simula el usuario)
+            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
 
-            if (usuarioId == 0)
+            if (usuarioId == null)
             {
                 TempData["Error"] = "Debe iniciar sesión para registrar clientes";
                 return RedirectToAction("Login", "Auth");
@@ -91,8 +91,6 @@ namespace CapaPresentacion.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Editar(int id, ClienteCrearDTO dto)
         {
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId") ?? 2; // Simulación
-
             return Redirect($"/Clientes/Edit/{id}");
         }
 
@@ -103,9 +101,19 @@ namespace CapaPresentacion.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Eliminar(int id)
         {
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId") ?? 2; // Simulación
+            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
+            var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
 
-            var resultado = await _clienteAppService.DesactivarClienteAsync(id, usuarioId);
+            if (usuarioId == null)
+                return RedirectToAction("Login", "Auth");
+
+            if (!Usuario.PuedeGestionarClientes(usuarioRol))
+            {
+                TempData["Error"] = "No tienes permisos para desactivar clientes.";
+                return Redirect("/Clientes/Index");
+            }
+
+            var resultado = await _clienteAppService.DesactivarClienteAsync(id, usuarioId.Value);
 
             if (resultado.Exito)
                 TempData["Success"] = resultado.Mensaje;
