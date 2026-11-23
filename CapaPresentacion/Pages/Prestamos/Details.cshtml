@@ -33,8 +33,9 @@
             <dt class="col-sm-4">Fecha de desembolso</dt><dd class="col-sm-8">@Model.Prestamo?.PrestamoFechaDesembolso.ToString("dd/MM/yyyy")</dd>
             <dt class="col-sm-4">Moneda</dt><dd class="col-sm-8">@Model.Prestamo?.PrestamoMoneda</dd>
         </dl>
-        <div class="mt-4 d-flex flex-wrap gap-2">
-            <a asp-page="GenerarCronograma" asp-route-id="@Model.Prestamo?.PrestamoId" class="btn btn-primary"><i class="bi bi-calendar3 me-1"></i>@(Model.TieneCronograma ? "Ver cronograma" : "Generar cronograma")</a>
+        <div class="mt-4 d-flex flex-wrap gap-2 align-items-center">
+            <a asp-page="/Cronogramas/Index" asp-route-PrestamoId="@Model.Prestamo?.PrestamoId" class="btn btn-primary"><i class="bi bi-calendar3 me-1"></i>Ir a cronograma</a>
+            <span class="badge @(Model.TieneCronograma ? "bg-success" : "bg-warning text-dark")">Cronograma @(Model.TieneCronograma ? "Generado" : "Pendiente")</span>
             <a asp-page="Index" class="btn btn-outline-secondary">Volver a préstamos</a>
         </div>
     </div>

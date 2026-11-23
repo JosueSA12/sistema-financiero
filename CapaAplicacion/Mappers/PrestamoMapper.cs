@@ -32,6 +32,7 @@ namespace CapaAplicacion.Mappers
                 PrestamoClienteNombre = entity.PrestamoCliente == null
                     ? string.Empty
                     : $"{entity.PrestamoCliente.ClienteNombres} {entity.PrestamoCliente.ClienteApellidos}",
+                PrestamoClienteDocumento = entity.PrestamoCliente?.ClienteNumeroDocumento ?? string.Empty,
                 PrestamoTipoPrestamo = entity.PrestamoTipo,
                 PrestamoMonto = entity.PrestamoMonto,
                 PrestamoPlazoMeses = entity.PrestamoPlazoMeses,
@@ -39,7 +40,8 @@ namespace CapaAplicacion.Mappers
                 PrestamoModalidadPago = entity.PrestamoModalidadPago,
                 PrestamoFechaDesembolso = entity.PrestamoFechaDesembolso,
                 PrestamoMoneda = entity.PrestamoMoneda,
-                PrestamoEstado = entity.PrestamoEstado
+                PrestamoEstado = entity.PrestamoEstado,
+                CronogramaGenerado = entity.Cuotas?.Any() == true
             };
         }
     }

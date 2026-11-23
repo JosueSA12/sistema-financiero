@@ -19,7 +19,6 @@
         </a>
 
         <ul class="navbar-lateral__menu" id="navbarMenu">
-
             @if (Context.Session.GetString("UsuarioRol") == "Administrador")
             {
                 <li class="navbar-lateral__item">
@@ -37,8 +36,15 @@
                     </a>
                     <span class="navbar-lateral__tooltip">Préstamos</span>
                 </li>
-            }
 
+                <li class="navbar-lateral__item">
+                    <a class="navbar-lateral__link @(Context.Request.Path.StartsWithSegments("/Cronogramas") ? "active" : "")"
+                       asp-page="/Cronogramas/Index">
+                        <i class="bi bi-calendar3"></i>
+                    </a>
+                    <span class="navbar-lateral__tooltip">Cronogramas de pagos</span>
+                </li>
+            }
         </ul>
     </nav>
 

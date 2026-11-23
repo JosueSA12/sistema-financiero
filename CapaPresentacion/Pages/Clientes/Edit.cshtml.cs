@@ -27,7 +27,7 @@ namespace CapaPresentacion.Pages.Clientes
             var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
 
             if (usuarioId == null)
-                return RedirectToPage("/Auth/Login");
+                return RedirectToAction("Login", "Auth");
 
             if (usuarioRol != "Administrador")
             {

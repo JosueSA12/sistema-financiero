@@ -36,6 +36,12 @@ public class IndexModel : PageModel
             return RedirectToPage("/Clientes/Index");
         }
 
+        if (string.IsNullOrWhiteSpace(ClienteDni))
+        {
+            Prestamos = await _prestamoAppService.BuscarAsync(null, null);
+            return Page();
+        }
+
         await CargarPorDniAsync(ClienteDni);
         return Page();
     }

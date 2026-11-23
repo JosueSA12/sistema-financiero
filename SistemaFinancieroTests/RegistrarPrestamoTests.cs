@@ -27,6 +27,7 @@ public class RegistrarPrestamoTests
         Assert.Same(prestamo, prestamoRepository.PrestamoRegistrado);
         Assert.Equal(EstadoPrestamo.Vigente, prestamo.PrestamoEstado);
         Assert.Equal(prestamo.PrestamoMonto, prestamo.PrestamoSaldoPendiente);
+        Assert.Empty(prestamo.Cuotas);
         Assert.NotEqual(default, prestamo.PrestamoFechaRegistro);
     }
 
@@ -130,8 +131,7 @@ public class RegistrarPrestamoTests
         var resultado = await service.RegistrarPrestamoAsync(prestamo, usuarioId: 7);
 
         Assert.False(resultado.Exito);
-        Assert.Contains("Error al registrar préstamo", resultado.Mensaje);
-        Assert.Contains("fallo de base de datos", resultado.Mensaje);
+        Assert.Equal("No se pudo registrar el préstamo. Intente nuevamente.", resultado.Mensaje);
         Assert.Equal(0, resultado.PrestamoId);
     }
 
@@ -191,6 +191,9 @@ public class RegistrarPrestamoTests
             => Task.FromResult<Prestamo?>(null);
 
         public Task<IEnumerable<Prestamo>> ObtenerPorClienteAsync(int clienteId)
+            => Task.FromResult<IEnumerable<Prestamo>>(Array.Empty<Prestamo>());
+
+        public Task<IEnumerable<Prestamo>> BuscarAsync(string? numeroDocumento, int? prestamoId)
             => Task.FromResult<IEnumerable<Prestamo>>(Array.Empty<Prestamo>());
 
         public Task ActualizarAsync(Prestamo prestamo) => Task.CompletedTask;

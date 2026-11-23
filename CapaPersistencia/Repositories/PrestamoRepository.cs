@@ -29,8 +29,27 @@ namespace CapaPersistencia.Repositories
         {
             return await _context.Prestamos
                 .Include(p => p.PrestamoCliente)
+                .Include(p => p.Cuotas)
                 .Where(p => p.PrestamoClienteId == clienteId)
                 .OrderByDescending(p => p.PrestamoId)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<Prestamo>> BuscarAsync(string? numeroDocumento, int? prestamoId)
+        {
+            var query = _context.Prestamos
+                .Include(p => p.PrestamoCliente)
+                .Include(p => p.Cuotas)
+                .AsQueryable();
+
+            if (prestamoId.HasValue)
+                query = query.Where(p => p.PrestamoId == prestamoId.Value);
+            else if (!string.IsNullOrWhiteSpace(numeroDocumento))
+                query = query.Where(p => p.PrestamoCliente.ClienteNumeroDocumento == numeroDocumento.Trim());
+
+            return await query
+                .OrderByDescending(p => p.PrestamoEstado == EstadoPrestamo.Vigente && p.Cuotas.Count == 0)
+                .ThenByDescending(p => p.PrestamoId)
                 .ToListAsync();
         }
 

@@ -67,10 +67,10 @@ namespace CapaServicios.Implementations
                 var id = await _prestamoRepository.CrearAsync(prestamo);
                 return (true, "Préstamo registrado correctamente", id);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // CA-07: error al registrar
-                return (false, $"Error al registrar préstamo: {ex.Message}", 0);
+                return (false, "No se pudo registrar el préstamo. Intente nuevamente.", 0);
             }
         }
 
@@ -85,6 +85,9 @@ namespace CapaServicios.Implementations
 
         public Task<IEnumerable<Prestamo>> GetPrestamosPorClienteAsync(int clienteId)
             => _prestamoRepository.ObtenerPorClienteAsync(clienteId);
+
+        public Task<IEnumerable<Prestamo>> BuscarPrestamosAsync(string? numeroDocumento, int? prestamoId)
+            => _prestamoRepository.BuscarAsync(numeroDocumento, prestamoId);
 
         public Task<bool> ClienteTienePrestamosMorososAsync(int clienteId)
             => _prestamoRepository.ClienteTienePrestamosMorososAsync(clienteId);

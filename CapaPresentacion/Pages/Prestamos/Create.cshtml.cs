@@ -36,9 +36,19 @@ public class CreateModel : PageModel
     public IEnumerable<ModalidadPago> ModalidadesPago => [ModalidadPago.Mensual];
     public IEnumerable<Moneda> Monedas => Enum.GetValues<Moneda>();
 
-    public void OnGet()
+    public async Task OnGetAsync(int? clienteId)
     {
         Prestamo.PrestamoFechaDesembolso = DateTime.Today;
+
+        if (clienteId.HasValue && clienteId.Value > 0)
+        {
+            var cliente = await _clienteAppService.GetClienteByIdAsync(clienteId.Value);
+            if (cliente?.ClienteEstaActivo == true)
+            {
+                Prestamo.PrestamoClienteId = cliente.ClienteId;
+                ClienteDni = cliente.ClienteNumeroDocumento;
+            }
+        }
     }
 
     public async Task<IActionResult> OnPostAsync()

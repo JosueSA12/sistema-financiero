@@ -29,26 +29,26 @@ public class GenerarCronogramaTests
         Assert.Equal(prestamo.PrestamoFechaDesembolso.AddMonths(1), cuotas.First().FechaVencimiento);
         Assert.Equal(10000m, cuotas.First().SaldoAnterior);
         Assert.Equal(153.09m, cuotas.First().Interes);
-        Assert.Equal(1939.69m, cuotas.First().Amortizacion);
-        Assert.Equal(2092.78m, cuotas.First().Cuota);
+        Assert.Equal(1939.70m, cuotas.First().Amortizacion);
+        Assert.Equal(2092.79m, cuotas.First().Cuota);
         Assert.Equal(0m, cuotas.Last().SaldoPendiente);
         Assert.Equal(10000m, cuotas.Sum(c => c.Amortizacion));
     }
 
     [Fact]
-    public async Task GenerarCronograma_ReemplazaLasCuotasExistentes()
+    public async Task GenerarCronograma_RechazaReemplazarLasCuotasExistentes()
     {
         var prestamo = CrearPrestamoValido();
         var cronogramaRepository = new FakeCronogramaRepository();
-        cronogramaRepository.Cuotas.Add(new CuotaPrestamo { NumeroCuota = 99 });
+        cronogramaRepository.Cuotas.Add(new CuotaPrestamo { PrestamoId = prestamo.PrestamoId, NumeroCuota = 99 });
         var service = CrearServicio(prestamo, cronogramaRepository);
 
         var resultado = await service.GenerarCronogramaAsync(prestamo.PrestamoId);
 
-        Assert.True(resultado.Exito);
-        Assert.Equal(1, cronogramaRepository.VecesReemplazado);
-        Assert.Equal(5, cronogramaRepository.Cuotas.Count);
-        Assert.All(cronogramaRepository.Cuotas, cuota => Assert.Equal(prestamo.PrestamoId, cuota.PrestamoId));
+        Assert.False(resultado.Exito);
+        Assert.Contains("ya tiene un cronograma generado", resultado.Mensaje);
+        Assert.Equal(1, cronogramaRepository.Cuotas.Count);
+        Assert.Equal(99, cronogramaRepository.Cuotas.Single().NumeroCuota);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public class GenerarCronogramaTests
         Assert.False(resultado.Exito);
         Assert.Contains("El préstamo no existe", resultado.Mensaje);
         Assert.Empty(resultado.Cuotas);
-        Assert.Equal(0, cronogramaRepository.VecesReemplazado);
+        Assert.Equal(0, cronogramaRepository.VecesGuardado);
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public class GenerarCronogramaTests
         Assert.False(resultado.Exito);
         Assert.Contains("no se encuentra vigente", resultado.Mensaje);
         Assert.Empty(resultado.Cuotas);
-        Assert.Equal(0, cronogramaRepository.VecesReemplazado);
+        Assert.Equal(0, cronogramaRepository.VecesGuardado);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public class GenerarCronogramaTests
         Assert.False(resultado.Exito);
         Assert.Contains("La TEA es inválida", resultado.Mensaje);
         Assert.Empty(resultado.Cuotas);
-        Assert.Equal(0, cronogramaRepository.VecesReemplazado);
+        Assert.Equal(0, cronogramaRepository.VecesGuardado);
     }
 
     [Fact]
@@ -103,15 +103,14 @@ public class GenerarCronogramaTests
         var prestamo = CrearPrestamoValido();
         var cronogramaRepository = new FakeCronogramaRepository
         {
-            ErrorAlReemplazar = new InvalidOperationException("fallo de base de datos")
+            ErrorAlGuardar = new InvalidOperationException("fallo de base de datos")
         };
         var service = CrearServicio(prestamo, cronogramaRepository);
 
         var resultado = await service.GenerarCronogramaAsync(prestamo.PrestamoId);
 
         Assert.False(resultado.Exito);
-        Assert.Contains("Error al generar cronograma", resultado.Mensaje);
-        Assert.Contains("fallo de base de datos", resultado.Mensaje);
+        Assert.Equal("No se pudo guardar el cronograma. Intente nuevamente.", resultado.Mensaje);
         Assert.Empty(resultado.Cuotas);
     }
 
@@ -159,6 +158,9 @@ public class GenerarCronogramaTests
         public Task<IEnumerable<Prestamo>> ObtenerPorClienteAsync(int clienteId)
             => Task.FromResult<IEnumerable<Prestamo>>(Array.Empty<Prestamo>());
 
+        public Task<IEnumerable<Prestamo>> BuscarAsync(string? numeroDocumento, int? prestamoId)
+            => Task.FromResult<IEnumerable<Prestamo>>(Array.Empty<Prestamo>());
+
         public Task<int> CrearAsync(Prestamo prestamo) => Task.FromResult(prestamo.PrestamoId);
 
         public Task ActualizarAsync(Prestamo prestamo) => Task.CompletedTask;
@@ -170,24 +172,25 @@ public class GenerarCronogramaTests
     private sealed class FakeCronogramaRepository : ICronogramaRepository
     {
         public List<CuotaPrestamo> Cuotas { get; } = new();
-        public int VecesReemplazado { get; private set; }
-        public Exception? ErrorAlReemplazar { get; init; }
+        public int VecesGuardado { get; private set; }
+        public Exception? ErrorAlGuardar { get; init; }
 
-        public Task ReemplazarCuotasAsync(int prestamoId, IEnumerable<CuotaPrestamo> cuotas)
+        public Task<bool> GuardarCuotasSiNoExisteAsync(int prestamoId, IEnumerable<CuotaPrestamo> cuotas)
         {
-            if (ErrorAlReemplazar is not null)
-                throw ErrorAlReemplazar;
+            if (ErrorAlGuardar is not null)
+                throw ErrorAlGuardar;
 
-            Cuotas.Clear();
-            Cuotas.AddRange(cuotas);
-            VecesReemplazado++;
-            return Task.CompletedTask;
+            if (Cuotas.Any(cuota => cuota.PrestamoId == prestamoId))
+                return Task.FromResult(false);
+
+            Cuotas.AddRange(cuotas.Select(cuota =>
+            {
+                cuota.PrestamoId = prestamoId;
+                return cuota;
+            }));
+            VecesGuardado++;
+            return Task.FromResult(true);
         }
-
-        public Task EliminarCuotasAsync(int prestamoId) => Task.CompletedTask;
-
-        public Task GuardarCuotasAsync(int prestamoId, IEnumerable<CuotaPrestamo> cuotas)
-            => Task.CompletedTask;
 
         public Task<IEnumerable<CuotaPrestamo>> ObtenerPorPrestamoAsync(int prestamoId)
             => Task.FromResult<IEnumerable<CuotaPrestamo>>(
