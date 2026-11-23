@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Threading.Tasks;
@@ -18,16 +19,42 @@ namespace CapaPresentacion.Pages.Clientes
         [BindProperty]
         public ClienteCrearDTO Cliente { get; set; } = new ClienteCrearDTO();
 
-        public void OnGet()
+        public IActionResult OnGet()
         {
+            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
+            var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
+
+            if (usuarioId == null)
+                return RedirectToAction("Login", "Auth");
+
+            if (usuarioRol != "Administrador")
+            {
+                TempData["Error"] = "No tienes permisos para registrar clientes.";
+                return RedirectToPage("/Clientes/Index");
+            }
+
+            return Page();
         }
 
         public async Task<IActionResult> OnPostAsync()
         {
+            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
+            var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
+
+            if (usuarioId == null)
+                return RedirectToAction("Login", "Auth");
+
+            if (usuarioRol != "Administrador")
+            {
+                TempData["Error"] = "No tienes permisos para registrar clientes.";
+                return RedirectToPage("/Clientes/Index");
+            }
+
             if (!ModelState.IsValid)
                 return Page();
 
             var resultado = await _clienteAppService.RegistrarClienteAsync(Cliente);
+
             if (resultado.Exito)
             {
                 TempData["Success"] = resultado.Mensaje;

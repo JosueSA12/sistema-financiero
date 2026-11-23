@@ -22,9 +22,25 @@ namespace CapaPresentacion.Pages.Clientes
 
         public async Task<IActionResult> OnGetAsync(int id)
         {
+            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
+            var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
+
+            if (usuarioId == null)
+                return RedirectToAction("Login", "Auth");
+
+            if (usuarioRol != "Administrador")
+            {
+                TempData["Error"] = "No tienes permisos para desactivar clientes.";
+                return RedirectToPage("/Clientes/Index");
+            }
+
             Cliente = await _clienteAppService.GetClienteByIdAsync(id);
+
             if (Cliente == null)
-                return RedirectToPage("/Cliente/Index");
+            {
+                TempData["Error"] = "Cliente no encontrado.";
+                return RedirectToPage("/Clientes/Index");
+            }
 
             Id = id;
             return Page();
@@ -32,14 +48,27 @@ namespace CapaPresentacion.Pages.Clientes
 
         public async Task<IActionResult> OnPostAsync()
         {
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId") ?? 2; // Simulación
-            var resultado = await _clienteAppService.DesactivarClienteAsync(Id, usuarioId);
+            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
+            var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
+
+            if (usuarioId == null)
+                return RedirectToAction("Login", "Auth");
+
+            if (usuarioRol != "Administrador")
+            {
+                TempData["Error"] = "No tienes permisos para desactivar clientes.";
+                return RedirectToPage("/Clientes/Index");
+            }
+
+            var resultado = await _clienteAppService.DesactivarClienteAsync(
+                Id, usuarioId.Value);
+
             if (resultado.Exito)
                 TempData["Success"] = resultado.Mensaje;
             else
                 TempData["Error"] = resultado.Mensaje;
 
-            return RedirectToPage("/Cliente/Index");
+            return RedirectToPage("/Clientes/Index");
         }
     }
 }

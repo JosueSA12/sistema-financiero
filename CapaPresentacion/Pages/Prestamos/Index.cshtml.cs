@@ -22,14 +22,41 @@ public class IndexModel : PageModel
     public ClienteDTO? Cliente { get; set; }
     public IEnumerable<PrestamoDTO> Prestamos { get; set; } = [];
 
-    public async Task OnGetAsync()
+    public async Task<IActionResult> OnGetAsync()
     {
+        var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
+        var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
+
+        if (usuarioId == null)
+            return RedirectToAction("Login", "Auth");
+
+        if (usuarioRol != "Administrador")
+        {
+            TempData["Error"] = "No tienes permisos para acceder a la gestión de préstamos.";
+            return RedirectToPage("/Clientes/Index");
+        }
+
         await CargarPorDniAsync(ClienteDni);
+        return Page();
     }
 
     public async Task<IActionResult> OnGetBuscarClienteAsync(string dni)
     {
+        var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
+        var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
+
+        if (usuarioId == null)
+            return new UnauthorizedObjectResult(new
+            {
+                encontrado = false,
+                mensaje = "Debes iniciar sesión."
+            });
+
+        if (usuarioRol != "Administrador")
+            return Forbid();
+
         var cliente = await _clienteAppService.GetClienteByDocumentoAsync(dni.Trim());
+
         if (cliente == null)
             return new JsonResult(new { encontrado = false, mensaje = "No existe un cliente con ese DNI." });
 

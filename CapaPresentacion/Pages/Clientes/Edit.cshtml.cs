@@ -23,15 +23,26 @@ namespace CapaPresentacion.Pages.Clientes
 
         public async Task<IActionResult> OnGetAsync(int id)
         {
+            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
+            var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
+
+            if (usuarioId == null)
+                return RedirectToPage("/Auth/Login");
+
+            if (usuarioRol != "Administrador")
+            {
+                TempData["Error"] = "No tienes permisos para modificar clientes.";
+                return RedirectToPage("/Clientes/Index");
+            }
+
             var dto = await _clienteAppService.GetClienteByIdAsync(id);
+
             if (dto == null)
             {
-                // V2 - CP11: avisar que el cliente no existe (RN-05)
                 TempData["Error"] = "RN-05: El cliente no existe en el sistema";
                 return RedirectToPage("/Clientes/Index");
             }
 
-            // Mapear a ClienteCrearDTO
             Cliente = new ClienteCrearDTO
             {
                 ClienteTipoDocumento = dto.ClienteTipoDocumento,
@@ -73,12 +84,24 @@ namespace CapaPresentacion.Pages.Clientes
 
         public async Task<IActionResult> OnPostAsync()
         {
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId") ?? 2; // Simulación
+            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
+            var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
+
+            if (usuarioId == null)
+                return RedirectToAction("Login", "Auth");
+
+            if (usuarioRol != "Administrador")
+            {
+                TempData["Error"] = "No tienes permisos para modificar clientes.";
+                return RedirectToPage("/Clientes/Index");
+            }
 
             if (!ModelState.IsValid)
                 return Page();
 
-            var resultado = await _clienteAppService.ModificarClienteAsync(Cliente, ClienteId, usuarioId);
+            var resultado = await _clienteAppService.ModificarClienteAsync(
+                Cliente, ClienteId, usuarioId.Value);
+
             if (resultado.Exito)
             {
                 TempData["Success"] = resultado.Mensaje;

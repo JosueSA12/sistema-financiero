@@ -19,18 +19,26 @@
         </a>
 
         <ul class="navbar-lateral__menu" id="navbarMenu">
-            <li class="navbar-lateral__item">
-                <a class="navbar-lateral__link @(Context.Request.Path.StartsWithSegments("/Clientes") ? "active" : "")" asp-page="/Clientes/Index">
-                    <i class="bi bi-people"></i>
-                </a>
-                <span class="navbar-lateral__tooltip">Gestionar clientes</span>
-            </li>
-            <li class="navbar-lateral__item">
-                <a class="navbar-lateral__link @(Context.Request.Path.StartsWithSegments("/Prestamos") ? "active" : "")" asp-page="/Prestamos/Index">
-                    <i class="bi bi-cash-stack"></i>
-                </a>
-                <span class="navbar-lateral__tooltip">Préstamos</span>
-            </li>
+
+            @if (Context.Session.GetString("UsuarioRol") == "Administrador")
+            {
+                <li class="navbar-lateral__item">
+                    <a class="navbar-lateral__link @(Context.Request.Path.StartsWithSegments("/Clientes") ? "active" : "")"
+                       asp-page="/Clientes/Index">
+                        <i class="bi bi-people"></i>
+                    </a>
+                    <span class="navbar-lateral__tooltip">Gestionar clientes</span>
+                </li>
+
+                <li class="navbar-lateral__item">
+                    <a class="navbar-lateral__link @(Context.Request.Path.StartsWithSegments("/Prestamos") ? "active" : "")"
+                       asp-page="/Prestamos/Index">
+                        <i class="bi bi-cash-stack"></i>
+                    </a>
+                    <span class="navbar-lateral__tooltip">Préstamos</span>
+                </li>
+            }
+
         </ul>
     </nav>
 
