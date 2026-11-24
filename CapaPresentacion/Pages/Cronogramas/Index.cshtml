@@ -21,11 +21,11 @@
             <div class="row g-3 align-items-end">
                 <div class="col-md-5">
                     <label asp-for="Documento" class="form-label fw-semibold">Documento del cliente</label>
-                    <input asp-for="Documento" class="form-control" placeholder="Número de documento" />
+                    <input asp-for="Documento" class="form-control" autocomplete="off" placeholder="Número de documento" />
                 </div>
                 <div class="col-md-4">
-                    <label asp-for="CodigoPrestamo" class="form-label fw-semibold">Código de préstamo</label>
-                    <input asp-for="CodigoPrestamo" class="form-control" min="1" placeholder="Código" />
+                    <label asp-for="CodigoPrestamo" class="form-label fw-semibold">ID del préstamo</label>
+                    <input asp-for="CodigoPrestamo" class="form-control" min="1" inputmode="numeric" placeholder="ID del préstamo" />
                 </div>
                 <div class="col-md-3"><button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Buscar</button></div>
             </div>
@@ -43,8 +43,8 @@
             <span class="badge bg-warning text-dark">@Model.PrestamosPendientes.Count()</span>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead><tr><th>Código</th><th>Cliente</th><th>Documento</th><th>Estado del préstamo</th><th></th></tr></thead>
+            <table class="table table-hover align-middle mb-0" data-paginable data-page-size="8">
+                <thead><tr><th>ID préstamo</th><th>Cliente</th><th>Documento</th><th>Estado del préstamo</th><th></th></tr></thead>
                 <tbody>
                 @foreach (var prestamo in Model.PrestamosPendientes)
                 {
@@ -74,8 +74,8 @@ else if (!modoDirecto && (!string.IsNullOrWhiteSpace(Model.Documento) || Model.C
             <span class="badge bg-success">@Model.PrestamosGenerados.Count()</span>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead><tr><th>Código</th><th>Cliente</th><th>Documento</th><th>Estado</th><th></th></tr></thead>
+            <table class="table table-hover align-middle mb-0" data-paginable data-page-size="8">
+                <thead><tr><th>ID préstamo</th><th>Cliente</th><th>Documento</th><th>Estado</th><th></th></tr></thead>
                 <tbody>
                 @foreach (var prestamo in Model.PrestamosGenerados)
                 {
@@ -97,9 +97,12 @@ else if (!modoDirecto && (!string.IsNullOrWhiteSpace(Model.Documento) || Model.C
 {
     var prestamo = Model.PrestamoSeleccionado;
     <section class="card shadow-sm mb-4">
-        <div class="card-header bg-primary text-white py-3">
-            <h5 class="mb-1">@prestamo.PrestamoClienteNombre</h5>
-            <small>Documento: @prestamo.PrestamoClienteDocumento · Préstamo #@prestamo.PrestamoId</small>
+        <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-start gap-3">
+            <div>
+                <h5 class="mb-1">@prestamo.PrestamoClienteNombre</h5>
+                <small>Documento: @prestamo.PrestamoClienteDocumento · ID préstamo: @prestamo.PrestamoId</small>
+            </div>
+            <span class="badge bg-light text-primary">@prestamo.PrestamoEstado</span>
         </div>
         <div class="card-body">
             <div class="row g-3">
@@ -134,7 +137,7 @@ else if (!modoDirecto && (!string.IsNullOrWhiteSpace(Model.Documento) || Model.C
     <section class="card shadow-sm">
         <div class="card-header bg-transparent py-3"><h5 class="mb-0"><i class="bi bi-table me-2"></i>Detalle del cronograma</h5></div>
         <div class="table-responsive">
-            <table class="table table-bordered table-striped table-sm align-middle mb-0">
+            <table class="table table-bordered table-striped table-sm align-middle mb-0" data-paginable data-page-size="10">
                 <thead><tr><th>N.° cuota</th><th>Vencimiento</th><th class="text-end">Saldo anterior</th><th class="text-end">Interés</th><th class="text-end">Amortización</th><th class="text-end">Cuota</th><th class="text-end">Saldo pendiente</th></tr></thead>
                 <tbody>
                 @foreach (var cuota in Model.Cronograma.CronogramaCuotas)

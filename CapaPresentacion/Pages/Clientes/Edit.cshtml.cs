@@ -1,3 +1,4 @@
+using CapaDominio.Entidades;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Threading.Tasks;
@@ -23,11 +24,26 @@ namespace CapaPresentacion.Pages.Clientes
 
         public async Task<IActionResult> OnGetAsync(int id)
         {
-            var dto = await _clienteAppService.GetClienteByIdAsync(id);
-            if (dto == null)
-                return RedirectToPage("/Clientes/Index");
+            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
+            var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
 
-            // Mapear a ClienteCrearDTO
+            if (usuarioId == null)
+                return RedirectToAction("Login", "Auth");
+
+            if (!Usuario.PuedeGestionarClientes(usuarioRol))
+            {
+                TempData["Error"] = "No tienes permisos para modificar clientes.";
+                return RedirectToPage("/Clientes/Index");
+            }
+
+            var dto = await _clienteAppService.GetClienteByIdAsync(id);
+
+            if (dto == null)
+            {
+                TempData["Error"] = "RN-05: El cliente no existe en el sistema";
+                return RedirectToPage("/Clientes/Index");
+            }
+
             Cliente = new ClienteCrearDTO
             {
                 ClienteTipoDocumento = dto.ClienteTipoDocumento,
@@ -35,7 +51,7 @@ namespace CapaPresentacion.Pages.Clientes
                 ClienteNombres = dto.ClienteNombres,
                 ClienteApellidos = dto.ClienteApellidos,
                 ClienteFechaNacimiento = dto.ClienteFechaNacimiento,
-                ClienteEstadoCivil = dto.ClienteEstadoCivil,
+                ClienteEstadoCivil = NormalizarEstadoCivil(dto.ClienteEstadoCivil),
                 ClienteDireccion = dto.ClienteDireccion,
                 ClienteTelefono = dto.ClienteTelefono,
                 ClienteCorreo = dto.ClienteCorreo,
@@ -50,14 +66,43 @@ namespace CapaPresentacion.Pages.Clientes
             return Page();
         }
 
+        // V2 - CP05: los datos guardados pueden estar en femenino ("Soltera", "Casada"...)
+        // y el combo solo tiene "Soltero", "Casado"... Se convierte al valor del combo
+        // para que el estado civil no aparezca vacío al editar.
+        private static string NormalizarEstadoCivil(string? estadoCivil)
+        {
+            var valor = (estadoCivil ?? string.Empty).Trim();
+            return valor.ToLowerInvariant() switch
+            {
+                "soltera" or "soltero" or "soltero(a)" => "Soltero",
+                "casada" or "casado" or "casado(a)" => "Casado",
+                "viuda" or "viudo" or "viudo(a)" => "Viudo",
+                "divorciada" or "divorciado" or "divorciado(a)" => "Divorciado",
+                "conviviente" => "Conviviente",
+                _ => valor
+            };
+        }
+
         public async Task<IActionResult> OnPostAsync()
         {
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId") ?? 2; // Simulación
+            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
+            var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
+
+            if (usuarioId == null)
+                return RedirectToAction("Login", "Auth");
+
+            if (!Usuario.PuedeGestionarClientes(usuarioRol))
+            {
+                TempData["Error"] = "No tienes permisos para modificar clientes.";
+                return RedirectToPage("/Clientes/Index");
+            }
 
             if (!ModelState.IsValid)
                 return Page();
 
-            var resultado = await _clienteAppService.ModificarClienteAsync(Cliente, ClienteId, usuarioId);
+            var resultado = await _clienteAppService.ModificarClienteAsync(
+                Cliente, ClienteId, usuarioId.Value);
+
             if (resultado.Exito)
             {
                 TempData["Success"] = resultado.Mensaje;

@@ -21,4 +21,11 @@ public class UsuarioRepository : IUsuarioRepository
             .Select(u => (int?)u.UsuarioId)
             .FirstOrDefaultAsync();
     }
+
+    public async Task<CapaDominio.Entidades.Usuario?> ObtenerPorNombreAsync(string usuarioNombre)
+    {
+        return await _context.Usuarios
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.UsuarioNombre == usuarioNombre);
+    }
 }
