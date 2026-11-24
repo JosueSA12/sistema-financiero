@@ -30,7 +30,7 @@
 {
     var ultimaCuota = Model.Cronograma.CronogramaCuotas.Last();
     <div class="table-responsive card shadow-sm">
-        <table class="table table-bordered table-striped table-sm align-middle mb-0 schedule-table">
+        <table class="table table-bordered table-striped table-sm align-middle mb-0 schedule-table" data-paginable data-page-size="10">
             <caption class="visually-hidden">Cronograma de pagos del préstamo</caption>
             <thead><tr><th class="text-center">N.° cuota</th><th class="text-center">Vencimiento</th><th class="text-end">Saldo anterior</th><th class="text-end">Interés</th><th class="text-end">Amortización</th><th class="text-end">Cuota</th><th class="text-end">Saldo pendiente</th></tr></thead>
             <tbody>@foreach (var cuota in Model.Cronograma.CronogramaCuotas) { <tr class="@(cuota == ultimaCuota && cuota.CuotaSaldoPendiente == 0 ? "table-success" : string.Empty)"><td class="text-center fw-semibold">@cuota.CuotaNumeroCuota</td><td class="text-center">@cuota.CuotaFechaVencimiento.ToString("dd/MM/yyyy")</td><td class="text-end">@Model.Prestamo?.PrestamoMoneda @cuota.CuotaSaldoAnterior.ToString("N2")</td><td class="text-end">@Model.Prestamo?.PrestamoMoneda @cuota.CuotaInteres.ToString("N2")</td><td class="text-end">@Model.Prestamo?.PrestamoMoneda @cuota.CuotaAmortizacion.ToString("N2")</td><td class="text-end fw-semibold">@Model.Prestamo?.PrestamoMoneda @cuota.CuotaCuota.ToString("N2")</td><td class="text-end">@Model.Prestamo?.PrestamoMoneda @cuota.CuotaSaldoPendiente.ToString("N2")</td></tr> }</tbody>

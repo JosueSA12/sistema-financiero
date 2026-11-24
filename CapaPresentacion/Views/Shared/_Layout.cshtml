@@ -17,14 +17,22 @@
         <a class="navbar-lateral__logo" asp-page="/Clientes/Index" aria-label="Ir a gestión de clientes">
             <i class="bi bi-bank2"></i>
         </a>
-
         <ul class="navbar-lateral__menu" id="navbarMenu">
             @if (Context.Session.GetInt32("UsuarioId") != null)
             {
+                <li class="navbar-lateral__item navbar-lateral__user">
+                    <div class="navbar-lateral__link navbar-lateral__user-link" aria-label="Usuario conectado">
+                        <i class="bi bi-person-circle"></i>
+                        <span class="navbar-lateral__label">@Context.Session.GetString("Usuario")</span>
+                    </div>
+                    <span class="navbar-lateral__tooltip">Usuario: <strong>@Context.Session.GetString("Usuario")</strong></span>
+                </li>
+
                 <li class="navbar-lateral__item">
                     <a class="navbar-lateral__link @(Context.Request.Path.StartsWithSegments("/Clientes") ? "active" : "")"
                        asp-page="/Clientes/Index">
                         <i class="bi bi-people"></i>
+                        <span class="navbar-lateral__label">Clientes</span>
                     </a>
                     <span class="navbar-lateral__tooltip">Gestionar clientes</span>
                 </li>
@@ -33,6 +41,7 @@
                     <a class="navbar-lateral__link @(Context.Request.Path.StartsWithSegments("/Prestamos") ? "active" : "")"
                        asp-page="/Prestamos/Index">
                         <i class="bi bi-cash-stack"></i>
+                        <span class="navbar-lateral__label">Préstamos</span>
                     </a>
                     <span class="navbar-lateral__tooltip">Préstamos</span>
                 </li>
@@ -41,8 +50,20 @@
                     <a class="navbar-lateral__link @(Context.Request.Path.StartsWithSegments("/Cronogramas") ? "active" : "")"
                        asp-page="/Cronogramas/Index">
                         <i class="bi bi-calendar3"></i>
+                        <span class="navbar-lateral__label">Cronogramas</span>
                     </a>
                     <span class="navbar-lateral__tooltip">Cronogramas de pagos</span>
+                </li>
+
+                <li class="navbar-lateral__item navbar-lateral__logout-item">
+                    <form asp-controller="Auth" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="navbar-lateral__link navbar-lateral__logout-link" aria-label="Cerrar sesión">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span class="navbar-lateral__label">Cerrar sesión</span>
+                        </button>
+                    </form>
+                    <span class="navbar-lateral__tooltip">Cerrar sesión</span>
                 </li>
             }
         </ul>
@@ -52,7 +73,7 @@
         <header class="topbar shadow-sm">
             <div>
                 <span class="topbar__eyebrow">Sistema financiero</span>
-                <strong class="topbar__title">Gestión de operaciones</strong>
+                <strong class="topbar__title">@ViewData["Title"]</strong>
             </div>
             <div class="topbar__status"><span class="status-dot"></span>Operativo</div>
         </header>
