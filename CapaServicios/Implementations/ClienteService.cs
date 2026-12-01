@@ -154,25 +154,10 @@ namespace CapaServicios.Implementations
         // =============================================
         // VALIDACIONES
         // =============================================
-        public bool ValidarCamposObligatorios(Cliente cliente)
-        {
-            return !string.IsNullOrWhiteSpace(cliente.ClienteTipoDocumento)
-                && !string.IsNullOrWhiteSpace(cliente.ClienteNumeroDocumento)
-                && !string.IsNullOrWhiteSpace(cliente.ClienteNombres)
-                && !string.IsNullOrWhiteSpace(cliente.ClienteApellidos)
-                && cliente.ClienteFechaNacimiento != default
-                && !string.IsNullOrWhiteSpace(cliente.ClienteEstadoCivil)
-                && !string.IsNullOrWhiteSpace(cliente.ClienteDireccion)
-                && !string.IsNullOrWhiteSpace(cliente.ClienteTelefono)
-                && !string.IsNullOrWhiteSpace(cliente.ClienteCorreo)
-                && !string.IsNullOrWhiteSpace(cliente.ClienteCondicionLaboral)
-                && cliente.ClienteNivelIngresos > 0;
-        }
+        // V3: el servicio conserva estos métodos públicos (interfaz IClienteService) como
+        // fachada, pero la regla ahora vive en la entidad Cliente.
+        public bool ValidarCamposObligatorios(Cliente cliente) => cliente.TieneCamposObligatoriosCompletos();
 
-        public bool ValidarTipoDocumento(string tipoDocumento)
-        {
-            var tiposValidos = new[] { "DNI", "Pasaporte", "CarnetExtranjeria" };
-            return Array.Exists(tiposValidos, t => t.Equals(tipoDocumento, StringComparison.OrdinalIgnoreCase));
-        }
+        public bool ValidarTipoDocumento(string tipoDocumento) => Cliente.EsTipoDocumentoValido(tipoDocumento);
     }
 }

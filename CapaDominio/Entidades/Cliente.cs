@@ -28,5 +28,46 @@ namespace CapaDominio.Entidades
         // Relaciones
         public virtual Usuario? UsuarioModificador { get; set; }
         public virtual ICollection<Prestamo> Prestamos { get; set; } = new List<Prestamo>();
+
+        // =============================================
+        // V3 - Mover método (GRASP Experto en Información):
+        // Cliente tiene sus propios datos, por eso valida si están completos.
+        // =============================================
+
+        // RN-01: documentos de identidad permitidos (antes era un arreglo literal dentro del servicio)
+        public static readonly IReadOnlyList<string> TiposDocumentoValidos =
+            new[] { "DNI", "Pasaporte", "CarnetExtranjeria" };
+
+        public static bool EsTipoDocumentoValido(string tipoDocumento)
+        {
+            foreach (var tipo in TiposDocumentoValidos)
+            {
+                if (tipo.Equals(tipoDocumento, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
+        // RN-03: campos obligatorios del cliente
+        public bool TieneCamposObligatoriosCompletos()
+        {
+            return TodosTienenTexto(
+                       ClienteTipoDocumento, ClienteNumeroDocumento, ClienteNombres, ClienteApellidos,
+                       ClienteEstadoCivil, ClienteDireccion, ClienteTelefono, ClienteCorreo,
+                       ClienteCondicionLaboral)
+                && ClienteFechaNacimiento != default
+                && ClienteNivelIngresos > 0;
+        }
+
+        // V3 - Extraer método: reemplaza 9 condiciones "!string.IsNullOrWhiteSpace(...)" encadenadas
+        private static bool TodosTienenTexto(params string[] valores)
+        {
+            foreach (var valor in valores)
+            {
+                if (string.IsNullOrWhiteSpace(valor))
+                    return false;
+            }
+            return true;
+        }
     }
 }
