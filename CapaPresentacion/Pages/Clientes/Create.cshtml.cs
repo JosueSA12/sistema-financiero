@@ -1,4 +1,4 @@
-using CapaDominio.Entidades;
+using CapaPresentacion.Seguridad;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -10,6 +10,8 @@ namespace CapaPresentacion.Pages.Clientes
 {
     public class CreateModel : PageModel
     {
+        private const string MensajeSinPermiso = "No tienes permisos para registrar clientes.";
+
         private readonly ClienteAppService _clienteAppService;
 
         public CreateModel(ClienteAppService clienteAppService)
@@ -22,34 +24,18 @@ namespace CapaPresentacion.Pages.Clientes
 
         public IActionResult OnGet()
         {
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
-            var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
-
-            if (usuarioId == null)
-                return RedirectToAction("Login", "Auth");
-
-            if (!Usuario.PuedeGestionarClientes(usuarioRol))
-            {
-                TempData["Error"] = "No tienes permisos para registrar clientes.";
-                return RedirectToPage("/Clientes/Index");
-            }
+            var acceso = ControlAcceso.ExigirAnalista(this, MensajeSinPermiso);
+            if (acceso != null)
+                return acceso;
 
             return Page();
         }
 
         public async Task<IActionResult> OnPostAsync()
         {
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
-            var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
-
-            if (usuarioId == null)
-                return RedirectToAction("Login", "Auth");
-
-            if (!Usuario.PuedeGestionarClientes(usuarioRol))
-            {
-                TempData["Error"] = "No tienes permisos para registrar clientes.";
-                return RedirectToPage("/Clientes/Index");
-            }
+            var acceso = ControlAcceso.ExigirAnalista(this, MensajeSinPermiso);
+            if (acceso != null)
+                return acceso;
 
             if (!ModelState.IsValid)
                 return Page();
@@ -58,11 +44,11 @@ namespace CapaPresentacion.Pages.Clientes
 
             if (resultado.Exito)
             {
-                TempData["Success"] = resultado.Mensaje;
-                return RedirectToPage("/Clientes/Index");
+                TempData[ClavesTempData.Exito] = resultado.Mensaje;
+                return RedirectToPage(Rutas.ListadoClientes);
             }
 
-            TempData["Error"] = resultado.Mensaje;
+            TempData[ClavesTempData.Error] = resultado.Mensaje;
             return Page();
         }
     }

@@ -1,3 +1,4 @@
+using CapaPresentacion.Seguridad;
 using CapaDominio.Entidades;
 using CapaAplicacion.DTOs;
 using CapaAplicacion.Services;
@@ -25,17 +26,9 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnGetAsync()
     {
-        var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
-        var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
-
-        if (usuarioId == null)
-            return RedirectToAction("Login", "Auth");
-
-        if (!Usuario.PuedeGestionarClientes(usuarioRol))
-        {
-            TempData["Error"] = "No tienes permisos para acceder a la gestión de préstamos.";
-            return RedirectToPage("/Clientes/Index");
-        }
+        var acceso = ControlAcceso.ExigirAnalista(this, "No tienes permisos para acceder a la gestión de préstamos.");
+        if (acceso != null)
+            return acceso;
 
         if (string.IsNullOrWhiteSpace(ClienteDni))
         {
@@ -49,17 +42,14 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnGetBuscarClienteAsync(string dni)
     {
-        var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
-        var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
-
-        if (usuarioId == null)
+        if (HttpContext.Session.ObtenerUsuarioId() == null)
             return new UnauthorizedObjectResult(new
             {
                 encontrado = false,
                 mensaje = "Debes iniciar sesión."
             });
 
-        if (!Usuario.PuedeGestionarClientes(usuarioRol))
+        if (!HttpContext.Session.PuedeGestionarClientes())
             return StatusCode(403, new { encontrado = false, mensaje = "No tienes permisos." });
 
         var cliente = await _clienteAppService.GetClienteByDocumentoAsync(dni.Trim());

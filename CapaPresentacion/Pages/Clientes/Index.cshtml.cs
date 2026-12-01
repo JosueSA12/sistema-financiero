@@ -1,3 +1,4 @@
+using CapaPresentacion.Seguridad;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc;
@@ -18,16 +19,15 @@ namespace CapaPresentacion.Pages.Clientes
         }
 
         public IEnumerable<ClienteDTO> Clientes { get; set; } = new List<ClienteDTO>();
-        public string? Usuario => HttpContext.Session.GetString("Usuario");
+        public string? Usuario => HttpContext.Session.GetString(SesionUsuario.ClaveNombre);
 
-        public string? UsuarioRol => HttpContext.Session.GetString("UsuarioRol");
+        public string? UsuarioRol => HttpContext.Session.ObtenerRol();
 
         public async Task<IActionResult> OnGetAsync()
         {
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
-
-            if (usuarioId == null)
-                return RedirectToAction("Login", "Auth");
+            var acceso = ControlAcceso.ExigirSesion(this);
+            if (acceso != null)
+                return acceso;
 
             Clientes = await _clienteAppService.GetClientesActivosAsync();
 
@@ -37,28 +37,20 @@ namespace CapaPresentacion.Pages.Clientes
 
         public async Task<IActionResult> OnPostEliminarAsync(int id)
         {
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
-            var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
-
-            if (usuarioId == null)
-                return RedirectToAction("Login", "Auth");
-
-            if (!CapaDominio.Entidades.Usuario.PuedeGestionarClientes(usuarioRol))
-            {
-                TempData["Error"] = "No tienes permisos para desactivar clientes.";
-                return RedirectToPage();
-            }
+            var acceso = ControlAcceso.ExigirAnalista(this, "No tienes permisos para desactivar clientes.");
+            if (acceso != null)
+                return acceso;
 
             var resultado = await _clienteAppService.DesactivarClienteAsync(
-                id, usuarioId.Value);
+                id, HttpContext.Session.ObtenerUsuarioId()!.Value);
 
             if (resultado.Exito)
             {
-                TempData["Success"] = resultado.Mensaje;
+                TempData[ClavesTempData.Exito] = resultado.Mensaje;
             }
             else
             {
-                TempData["Error"] = resultado.Mensaje;
+                TempData[ClavesTempData.Error] = resultado.Mensaje;
             }
 
             return RedirectToPage();

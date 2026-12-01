@@ -1,4 +1,4 @@
-using CapaDominio.Entidades;
+using CapaPresentacion.Seguridad;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Threading.Tasks;
@@ -9,6 +9,8 @@ namespace CapaPresentacion.Pages.Clientes
 {
     public class DeleteModel : PageModel
     {
+        private const string MensajeSinPermiso = "No tienes permisos para desactivar clientes.";
+
         private readonly ClienteAppService _clienteAppService;
 
         public DeleteModel(ClienteAppService clienteAppService)
@@ -23,24 +25,16 @@ namespace CapaPresentacion.Pages.Clientes
 
         public async Task<IActionResult> OnGetAsync(int id)
         {
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
-            var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
-
-            if (usuarioId == null)
-                return RedirectToAction("Login", "Auth");
-
-            if (!Usuario.PuedeGestionarClientes(usuarioRol))
-            {
-                TempData["Error"] = "No tienes permisos para desactivar clientes.";
-                return RedirectToPage("/Clientes/Index");
-            }
+            var acceso = ControlAcceso.ExigirAnalista(this, MensajeSinPermiso);
+            if (acceso != null)
+                return acceso;
 
             Cliente = await _clienteAppService.GetClienteByIdAsync(id);
 
             if (Cliente == null)
             {
-                TempData["Error"] = "Cliente no encontrado.";
-                return RedirectToPage("/Clientes/Index");
+                TempData[ClavesTempData.Error] = "Cliente no encontrado.";
+                return RedirectToPage(Rutas.ListadoClientes);
             }
 
             Id = id;
@@ -49,27 +43,19 @@ namespace CapaPresentacion.Pages.Clientes
 
         public async Task<IActionResult> OnPostAsync()
         {
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
-            var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
-
-            if (usuarioId == null)
-                return RedirectToAction("Login", "Auth");
-
-            if (!Usuario.PuedeGestionarClientes(usuarioRol))
-            {
-                TempData["Error"] = "No tienes permisos para desactivar clientes.";
-                return RedirectToPage("/Clientes/Index");
-            }
+            var acceso = ControlAcceso.ExigirAnalista(this, MensajeSinPermiso);
+            if (acceso != null)
+                return acceso;
 
             var resultado = await _clienteAppService.DesactivarClienteAsync(
-                Id, usuarioId.Value);
+                Id, HttpContext.Session.ObtenerUsuarioId()!.Value);
 
             if (resultado.Exito)
-                TempData["Success"] = resultado.Mensaje;
+                TempData[ClavesTempData.Exito] = resultado.Mensaje;
             else
-                TempData["Error"] = resultado.Mensaje;
+                TempData[ClavesTempData.Error] = resultado.Mensaje;
 
-            return RedirectToPage("/Clientes/Index");
+            return RedirectToPage(Rutas.ListadoClientes);
         }
     }
 }

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
 using CapaAplicacion.Services;
+using CapaPresentacion.Seguridad;
 
 namespace CapaPresentacion.Controllers
 {
@@ -34,11 +35,9 @@ namespace CapaPresentacion.Controllers
                 return View();
             }
 
-            HttpContext.Session.SetInt32("UsuarioId", sesion.UsuarioId);
-            HttpContext.Session.SetString("UsuarioRol", sesion.UsuarioRol);
-            HttpContext.Session.SetString("Usuario", sesion.UsuarioNombre);
+            HttpContext.Session.Iniciar(sesion.UsuarioId, sesion.UsuarioNombre, sesion.UsuarioRol);
 
-            return Redirect("/Clientes/Index");
+            return Redirect(Rutas.ListadoClientes);
         }
 
         // Cerrar sesión

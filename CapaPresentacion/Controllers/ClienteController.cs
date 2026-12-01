@@ -1,4 +1,4 @@
-﻿using CapaDominio.Entidades;
+﻿using CapaPresentacion.Seguridad;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
 using CapaAplicacion.DTOs;
@@ -18,10 +18,10 @@ namespace CapaPresentacion.Controllers
         // =============================================
         // CA-01: Listar clientes activos
         // =============================================
-        public async Task<IActionResult> Index()
+        public IActionResult Index()
         {
             // Redirigir a la Razor Page equivalente
-            return Redirect("/Clientes/Index");
+            return Redirect(Rutas.ListadoClientes);
         }
 
         // =============================================
@@ -35,14 +35,12 @@ namespace CapaPresentacion.Controllers
         // CA-02: Registrar cliente (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Crear(ClienteCrearDTO dto)
+        public IActionResult Crear(ClienteCrearDTO dto)
         {
-            // RN-07: Verificar autenticación (V2 - CP12: ya no se simula el usuario)
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
-
-            if (usuarioId == null)
+            // RN-07: Verificar autenticación
+            if (HttpContext.Session.ObtenerUsuarioId() == null)
             {
-                TempData["Error"] = "Debe iniciar sesión para registrar clientes";
+                TempData[ClavesTempData.Error] = "Debe iniciar sesión para registrar clientes";
                 return RedirectToAction("Login", "Auth");
             }
 
@@ -53,43 +51,24 @@ namespace CapaPresentacion.Controllers
         // =============================================
         // CA-04: Modificar cliente (GET)
         // =============================================
+        // V3 - Eliminar código muerto: antes se armaba un ClienteCrearDTO y un ViewBag
+        // que nunca se usaban, porque el método siempre redirige a la Razor Page.
         public async Task<IActionResult> Editar(int id)
         {
             var cliente = await _clienteAppService.GetClienteByIdAsync(id);
             if (cliente == null)
             {
-                TempData["Error"] = "Cliente no encontrado";
-                return Redirect("/Clientes/Index");
+                TempData[ClavesTempData.Error] = "Cliente no encontrado";
+                return Redirect(Rutas.ListadoClientes);
             }
 
-            // Mapear a DTO
-            var dto = new ClienteCrearDTO
-            {
-                ClienteTipoDocumento = cliente.ClienteTipoDocumento,
-                ClienteNumeroDocumento = cliente.ClienteNumeroDocumento,
-                ClienteNombres = cliente.ClienteNombres,
-                ClienteApellidos = cliente.ClienteApellidos,
-                ClienteFechaNacimiento = cliente.ClienteFechaNacimiento,
-                ClienteEstadoCivil = cliente.ClienteEstadoCivil,
-                ClienteDireccion = cliente.ClienteDireccion,
-                ClienteTelefono = cliente.ClienteTelefono,
-                ClienteCorreo = cliente.ClienteCorreo,
-                ClienteCondicionLaboral = cliente.ClienteCondicionLaboral,
-                ClienteNivelIngresos = cliente.ClienteNivelIngresos,
-                ClienteDatosConyuge = cliente.ClienteDatosConyuge,
-                ClienteReferencias = cliente.ClienteReferencias,
-                ClienteObservaciones = cliente.ClienteObservaciones
-            };
-
-            ViewBag.ClienteId = id;
-           
             return Redirect($"/Clientes/Edit/{id}");
         }
 
         // CA-04: Modificar cliente (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Editar(int id, ClienteCrearDTO dto)
+        public IActionResult Editar(int id, ClienteCrearDTO dto)
         {
             return Redirect($"/Clientes/Edit/{id}");
         }
@@ -101,26 +80,20 @@ namespace CapaPresentacion.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Eliminar(int id)
         {
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId");
-            var usuarioRol = HttpContext.Session.GetString("UsuarioRol");
-
+            var usuarioId = HttpContext.Session.ObtenerUsuarioId();
             if (usuarioId == null)
                 return RedirectToAction("Login", "Auth");
 
-            if (!Usuario.PuedeGestionarClientes(usuarioRol))
+            if (!HttpContext.Session.PuedeGestionarClientes())
             {
-                TempData["Error"] = "No tienes permisos para desactivar clientes.";
-                return Redirect("/Clientes/Index");
+                TempData[ClavesTempData.Error] = "No tienes permisos para desactivar clientes.";
+                return Redirect(Rutas.ListadoClientes);
             }
 
             var resultado = await _clienteAppService.DesactivarClienteAsync(id, usuarioId.Value);
 
-            if (resultado.Exito)
-                TempData["Success"] = resultado.Mensaje;
-            else
-                TempData["Error"] = resultado.Mensaje;
-
-            return Redirect("/Clientes/Index");
+            TempData[resultado.Exito ? ClavesTempData.Exito : ClavesTempData.Error] = resultado.Mensaje;
+            return Redirect(Rutas.ListadoClientes);
         }
 
         // =============================================

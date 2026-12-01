@@ -6,12 +6,8 @@ namespace CapaPresentacion.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> _logger;
-
-    public HomeController(ILogger<HomeController> logger)
-    {
-        _logger = logger;
-    }
+    // V3 - Eliminar campo sin uso (SonarQube S4487): se quitó el ILogger que se
+    // recibía en el constructor y ninguna acción utilizaba.
 
     public IActionResult Index()
     {
