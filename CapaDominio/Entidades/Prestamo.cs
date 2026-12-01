@@ -128,7 +128,7 @@ namespace CapaDominio.Entidades
 
         private bool EsUltimaCuota(int numero) => numero == PrestamoPlazoMeses;
 
-        // V3 - Eliminar duplicación: el mismo redondeo se repetía 7 veces
+        // V3 - Eliminar duplicación: el mismo redondeo se repetía 10 veces
         private static decimal Redondear(decimal valor)
             => Math.Round(valor, DecimalesMoneda, MidpointRounding.AwayFromZero);
     }
