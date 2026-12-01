@@ -134,6 +134,10 @@ GO
 CREATE INDEX CuotaPrestamoFechaVencimientoIDXa ON CuotasPrestamo (CuotaPrestamoFechaVencimiento)
 GO
 
+CREATE UNIQUE INDEX CuotasPrestamoPrestamoNumeroUQ
+    ON CuotasPrestamo (CuotaPrestamoPrestamoId, CuotaPrestamoNumero)
+GO
+
 
 
 -- =============================================

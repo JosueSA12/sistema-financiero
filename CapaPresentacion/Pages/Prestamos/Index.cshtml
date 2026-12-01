@@ -17,10 +17,11 @@
         <label asp-for="ClienteDni" class="form-label fw-semibold">Buscar cliente por DNI</label>
         <div class="input-group">
             <span class="input-group-text"><i class="bi bi-person-vcard"></i></span>
-            <input asp-for="ClienteDni" id="consultaDni" class="form-control" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="Ingrese 8 dígitos" />
+            <input asp-for="ClienteDni" id="consultaDni" class="form-control" maxlength="8" inputmode="numeric" autocomplete="off" aria-describedby="consultaAyuda" placeholder="Ingrese 8 dígitos" />
             <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Consultar</button>
         </div>
-        <div id="consultaMensaje" class="form-text">Ingrese un DNI para consultar al cliente.</div>
+        <div id="consultaAyuda" class="form-text">Ingrese un DNI de 8 dígitos para consultar sus préstamos.</div>
+        <div id="consultaMensaje" class="form-text" aria-live="polite"></div>
     </div>
 </form>
 
@@ -64,26 +65,30 @@ else if (Model.Cliente != null)
 {
     <div class="alert alert-info shadow-sm"><i class="bi bi-info-circle me-2"></i>El cliente no tiene préstamos registrados.</div>
 }
-else if (Model.Cliente?.ClienteEstaActivo == true)
+else if (Model.Cliente?.ClienteEstaActivo == true || (string.IsNullOrWhiteSpace(Model.ClienteDni) && Model.Prestamos.Any()))
 {
     <div class="card shadow-sm">
-        <div class="card-header bg-transparent py-3"><h5 class="mb-0">Préstamos del cliente</h5></div>
+        <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center gap-3">
+            <h5 class="mb-0">@(Model.Cliente == null ? "Préstamos registrados" : "Préstamos del cliente")</h5>
+            <span class="badge bg-primary-subtle text-primary-emphasis">@Model.Prestamos.Count() @(Model.Prestamos.Count() == 1 ? "resultado" : "resultados")</span>
+        </div>
         <div class="table-responsive">
-        <table class="table table-hover table-striped align-middle mb-0">
-            <thead><tr><th>Tipo</th><th>Monto</th><th>Plazo</th><th>TEA</th><th>Desembolso</th><th>Estado</th><th></th></tr></thead>
+        <table class="table table-hover table-striped align-middle mb-0" data-paginable data-page-size="8">
+            <thead><tr><th>ID préstamo</th><th>Tipo</th><th>Monto</th><th>Plazo</th><th>TEA</th><th>Desembolso</th><th>Estado</th><th></th></tr></thead>
             <tbody>
             @foreach (var prestamo in Model.Prestamos)
             {
                 <tr>
+                    <td>@prestamo.PrestamoId</td>
                     <td>@prestamo.PrestamoTipoPrestamo</td>
                     <td>@prestamo.PrestamoMoneda @prestamo.PrestamoMonto.ToString("N2")</td>
                     <td>@prestamo.PrestamoPlazoMeses cuotas</td>
                     <td>@((prestamo.PrestamoTea * 100).ToString("N2"))%</td>
                     <td>@prestamo.PrestamoFechaDesembolso.ToString("dd/MM/yyyy")</td>
-                    <td>@prestamo.PrestamoEstado</td>
+                    <td><span class="badge estado-prestamo estado-@prestamo.PrestamoEstado.ToString().ToLowerInvariant()">@prestamo.PrestamoEstado</span></td>
                     <td class="text-nowrap">
-                        <a asp-page="Details" asp-route-id="@prestamo.PrestamoId" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye me-1"></i>Detalle</a>
-                        <a asp-page="GenerarCronograma" asp-route-id="@prestamo.PrestamoId" class="btn btn-sm btn-outline-primary"><i class="bi bi-calendar3 me-1"></i>Cronograma</a>
+                        <a asp-page="Details" asp-route-id="@prestamo.PrestamoId" class="btn btn-sm btn-outline-secondary" title="Ver detalle del préstamo"><i class="bi bi-eye me-1"></i>Detalle</a>
+                        <a asp-page="/Cronogramas/Index" asp-route-PrestamoId="@prestamo.PrestamoId" class="btn btn-sm btn-outline-primary" title="Ver o generar cronograma"><i class="bi bi-calendar3 me-1"></i>Cronograma</a>
                     </td>
                 </tr>
             }

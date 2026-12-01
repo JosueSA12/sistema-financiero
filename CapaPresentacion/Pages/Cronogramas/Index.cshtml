@@ -1,18 +1,168 @@
 @page
+@model CapaPresentacion.Pages.Cronogramas.IndexModel
 @{
-    ViewData["Title"] = "Cronogramas";
+    ViewData["Title"] = "Cronogramas de pagos";
+    var modoDirecto = Model.EsAccesoDirecto;
+    var hayFiltros = !string.IsNullOrWhiteSpace(Model.Documento) || Model.CodigoPrestamo.HasValue;
 }
 
 <div class="page-heading mb-4">
     <span class="page-heading-icon"><i class="bi bi-calendar3"></i></span>
-    <div><h1 class="h2 mb-1">Cronogramas de pago</h1><p class="text-muted mb-0">Los cronogramas se consultan desde el detalle de cada préstamo.</p></div>
-</div>
-
-<div class="card shadow-sm">
-    <div class="card-body p-5 text-center">
-        <i class="bi bi-calendar-check display-5 text-primary"></i>
-        <h2 class="h5 mt-3">Seleccione un préstamo para continuar</h2>
-        <p class="text-muted">Busque al cliente y abra el detalle del préstamo para generar o consultar sus cuotas.</p>
-        <a asp-page="/Prestamos/Index" class="btn btn-primary"><i class="bi bi-cash-stack me-1"></i>Ir a préstamos</a>
+    <div>
+        <h1 class="h2 mb-1">Cronogramas de pagos</h1>
+        <p class="text-muted mb-0">@(modoDirecto ? "Consulta las condiciones y cuotas del préstamo seleccionado." : "Seleccione un préstamo pendiente para generar su cronograma.")</p>
     </div>
 </div>
+
+@if (!modoDirecto)
+{
+    <form method="get" class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label asp-for="Documento" class="form-label fw-semibold">Documento del cliente</label>
+                    <input asp-for="Documento" class="form-control" autocomplete="off" placeholder="Número de documento" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="CodigoPrestamo" class="form-label fw-semibold">ID del préstamo</label>
+                    <input asp-for="CodigoPrestamo" class="form-control" min="1" inputmode="numeric" placeholder="ID del préstamo" />
+                </div>
+                <div class="col-md-3"><button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Buscar</button></div>
+            </div>
+        </div>
+    </form>
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+@if (!modoDirecto && Model.PrestamosPendientes.Any())
+{
+    <section class="card shadow-sm mb-4">
+        <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-hourglass-split text-warning me-2"></i>Cronogramas pendientes</h5>
+            <span class="badge bg-warning text-dark">@Model.PrestamosPendientes.Count()</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" data-paginable data-page-size="8">
+                <thead><tr><th>ID préstamo</th><th>Cliente</th><th>Documento</th><th>Estado del préstamo</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var prestamo in Model.PrestamosPendientes)
+                {
+                    <tr>
+                        <td>@prestamo.PrestamoId</td>
+                        <td>@prestamo.PrestamoClienteNombre</td>
+                        <td>@prestamo.PrestamoClienteDocumento</td>
+                        <td><span class="badge bg-success">@prestamo.PrestamoEstado</span></td>
+                        <td><a asp-page="/Cronogramas/Index" asp-route-Documento="@Model.Documento" asp-route-CodigoPrestamo="@Model.CodigoPrestamo" asp-route-PrestamoId="@prestamo.PrestamoId" class="btn btn-sm btn-outline-primary">Seleccionar</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+else if (!modoDirecto && (!string.IsNullOrWhiteSpace(Model.Documento) || Model.CodigoPrestamo.HasValue) && !Model.Prestamos.Any())
+{
+    <div class="alert alert-info shadow-sm"><i class="bi bi-info-circle me-2"></i>No se encontraron préstamos para los criterios indicados.</div>
+}
+
+@if (!modoDirecto && hayFiltros && Model.PrestamosGenerados.Any())
+{
+    <section class="card shadow-sm mb-4">
+        <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-check-circle text-success me-2"></i>Cronogramas generados</h5>
+            <span class="badge bg-success">@Model.PrestamosGenerados.Count()</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" data-paginable data-page-size="8">
+                <thead><tr><th>ID préstamo</th><th>Cliente</th><th>Documento</th><th>Estado</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var prestamo in Model.PrestamosGenerados)
+                {
+                    <tr>
+                        <td>@prestamo.PrestamoId</td>
+                        <td>@prestamo.PrestamoClienteNombre</td>
+                        <td>@prestamo.PrestamoClienteDocumento</td>
+                        <td><span class="badge bg-success">Generado</span></td>
+                        <td><a asp-page="/Cronogramas/Index" asp-route-Documento="@Model.Documento" asp-route-CodigoPrestamo="@Model.CodigoPrestamo" asp-route-PrestamoId="@prestamo.PrestamoId" class="btn btn-sm btn-outline-primary">Ver cronograma</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@if (Model.PrestamoSeleccionado != null)
+{
+    var prestamo = Model.PrestamoSeleccionado;
+    <section class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-start gap-3">
+            <div>
+                <h5 class="mb-1">@prestamo.PrestamoClienteNombre</h5>
+                <small>Documento: @prestamo.PrestamoClienteDocumento · ID préstamo: @prestamo.PrestamoId</small>
+            </div>
+            <span class="badge bg-light text-primary">@prestamo.PrestamoEstado</span>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-sm-6 col-lg-3"><span class="detail-metric__label">Monto</span><strong class="d-block">@prestamo.PrestamoMoneda @prestamo.PrestamoMonto.ToString("N2")</strong></div>
+                <div class="col-sm-6 col-lg-3"><span class="detail-metric__label">Plazo</span><strong class="d-block">@prestamo.PrestamoPlazoMeses meses</strong></div>
+                <div class="col-sm-6 col-lg-3"><span class="detail-metric__label">TEA</span><strong class="d-block">@((prestamo.PrestamoTea * 100).ToString("N2"))%</strong></div>
+                <div class="col-sm-6 col-lg-3"><span class="detail-metric__label">Desembolso</span><strong class="d-block">@prestamo.PrestamoFechaDesembolso.ToString("dd/MM/yyyy")</strong></div>
+            </div>
+            @if (!prestamo.CronogramaGenerado && prestamo.PrestamoEstado == CapaDominio.Enums.EstadoPrestamo.Vigente)
+            {
+                <form method="post" asp-page-handler="Generar" class="mt-4 js-generar-cronograma">
+                    <input type="hidden" name="prestamoId" value="@prestamo.PrestamoId" />
+                    <input type="hidden" name="Documento" value="@Model.Documento" />
+                    <input type="hidden" name="CodigoPrestamo" value="@Model.CodigoPrestamo" />
+                    <button type="submit" class="btn btn-primary js-boton-generar"><i class="bi bi-calendar-plus me-1"></i><span class="js-texto-generar">Generar cronograma</span></button>
+                </form>
+            }
+            else if (prestamo.CronogramaGenerado)
+            {
+                <div class="alert alert-success mt-4 mb-0"><i class="bi bi-check-circle me-2"></i>Cronograma generado. Se muestra debajo y no será reemplazado.</div>
+            }
+            else
+            {
+                <div class="alert alert-warning mt-4 mb-0">El préstamo no está vigente y no puede generar un cronograma.</div>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.Cronograma?.CronogramaCuotas.Count > 0)
+{
+    <section class="card shadow-sm">
+        <div class="card-header bg-transparent py-3"><h5 class="mb-0"><i class="bi bi-table me-2"></i>Detalle del cronograma</h5></div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped table-sm align-middle mb-0" data-paginable data-page-size="10">
+                <thead><tr><th>N.° cuota</th><th>Vencimiento</th><th class="text-end">Saldo anterior</th><th class="text-end">Interés</th><th class="text-end">Amortización</th><th class="text-end">Cuota</th><th class="text-end">Saldo pendiente</th></tr></thead>
+                <tbody>
+                @foreach (var cuota in Model.Cronograma.CronogramaCuotas)
+                {
+                    <tr><td>@cuota.CuotaNumeroCuota</td><td>@cuota.CuotaFechaVencimiento.ToString("dd/MM/yyyy")</td><td class="text-end">@cuota.CuotaSaldoAnterior.ToString("N2")</td><td class="text-end">@cuota.CuotaInteres.ToString("N2")</td><td class="text-end">@cuota.CuotaAmortizacion.ToString("N2")</td><td class="text-end">@cuota.CuotaCuota.ToString("N2")</td><td class="text-end">@cuota.CuotaSaldoPendiente.ToString("N2")</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.js-generar-cronograma').forEach(formulario => {
+            formulario.addEventListener('submit', () => {
+                const boton = formulario.querySelector('.js-boton-generar');
+                const texto = formulario.querySelector('.js-texto-generar');
+                if (!boton || !texto) return;
+
+                boton.disabled = true;
+                boton.setAttribute('aria-busy', 'true');
+                texto.textContent = 'Generando...';
+                boton.insertAdjacentHTML('afterbegin', '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>');
+            });
+        });
+    </script>
+}

@@ -13,34 +13,16 @@ namespace CapaPersistencia.Repositories
         {
             _context = context;
         }
-        public async Task EliminarCuotasAsync(int prestamoId)
+        public async Task<bool> GuardarCuotasSiNoExisteAsync(int prestamoId, IEnumerable<CuotaPrestamo> cuotas)
         {
-            var cuotas = await _context.CuotasPrestamo
-                .Where(c => c.PrestamoId == prestamoId)
-                .ToListAsync();
-            _context.CuotasPrestamo.RemoveRange(cuotas);
-            await _context.SaveChangesAsync();
-        }
-
-        public async Task GuardarCuotasAsync(int prestamoId, IEnumerable<CuotaPrestamo> cuotas)
-        {
-            foreach (var cuota in cuotas)
-            {
-                cuota.PrestamoId = prestamoId;
-                await _context.CuotasPrestamo.AddAsync(cuota);
-            }
-            await _context.SaveChangesAsync();
-        }
-
-        public async Task ReemplazarCuotasAsync(int prestamoId, IEnumerable<CuotaPrestamo> cuotas)
-        {
-            await using var transaction = await _context.Database.BeginTransactionAsync();
+            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
             try
             {
-                var existentes = await _context.CuotasPrestamo
-                    .Where(c => c.PrestamoId == prestamoId)
-                    .ToListAsync();
-                _context.CuotasPrestamo.RemoveRange(existentes);
+                if (await _context.CuotasPrestamo.AnyAsync(c => c.PrestamoId == prestamoId))
+                {
+                    await transaction.RollbackAsync();
+                    return false;
+                }
 
                 foreach (var cuota in cuotas)
                 {
@@ -50,6 +32,7 @@ namespace CapaPersistencia.Repositories
 
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
+                return true;
             }
             catch
             {

@@ -32,10 +32,11 @@ body {
     padding: 1rem 0;
     box-shadow: 0 0 .75rem rgba(23, 32, 51, .06);
     height: 100vh;
-    width: 5.25rem;
+    width: 15rem;
     z-index: 1000;
     display: flex;
     flex-direction: column;
+    transition: width 250ms ease;
 }
 
 /* Logo */
@@ -62,10 +63,45 @@ body {
     margin: 0;
     position: relative;
     flex: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 .navbar-lateral__item {
     position: relative;
+}
+
+.navbar-lateral__user {
+    margin-bottom: .75rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid #eef1f6;
+}
+
+.navbar-lateral__user-link {
+    color: var(--navbar-primary);
+    cursor: default;
+}
+
+.navbar-lateral__user-link:hover {
+    color: var(--navbar-primary);
+}
+
+.navbar-lateral__logout-item {
+    margin-top: auto;
+}
+
+.navbar-lateral__logout-item form {
+    margin: 0;
+}
+
+.navbar-lateral__logout-link {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.navbar-lateral__logout-link:hover {
+    color: #dc3545;
 }
 
 /* 🎯 El blob azul — ahora es un solo elemento que se mueve con JS */
@@ -110,13 +146,25 @@ body {
     position: relative;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     height: 3.5rem;
-    width: 5.5rem;
+    width: calc(100% - 2rem);
+    margin: 0 1rem;
+    padding: 0 1rem;
     color: var(--navbar-text);
     text-decoration: none;
     transition: 250ms ease all;
     z-index: 1;
+}
+
+.navbar-lateral__label {
+    display: inline-block;
+    margin-left: .75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .86rem;
+    font-weight: 600;
 }
 
     .navbar-lateral__link i {
@@ -126,8 +174,8 @@ body {
 
     /* Link activo */
     .navbar-lateral__link.active {
-        width: 3.5rem;
-        margin: 0 auto;
+        width: calc(100% - 2rem);
+        margin: 0 1rem;
         color: #fff;
         background: #315efb;
         border-radius: .7rem;
@@ -140,6 +188,7 @@ body {
 
 /* Tooltip lateral */
 .navbar-lateral__tooltip {
+    display: none !important;
     position: absolute;
     left: calc(100% + 0.75rem);
     top: 50%;
@@ -167,13 +216,13 @@ body {
    CONTENIDO PRINCIPAL
    ============================================ */
 .main-content {
-    margin-left: 5.25rem;
+    margin-left: 15rem;
     padding: 1.5rem 2rem;
     min-height: calc(100vh - 4rem);
 }
 
 footer.footer {
-    margin-left: 5.25rem;
+    margin-left: 15rem;
     padding: 1rem 2rem;
     color: #687386;
     text-align: center;
@@ -205,9 +254,31 @@ footer.footer {
         justify-content: space-around;
     }
 
+    .navbar-lateral__user {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .navbar-lateral__logout-item {
+        margin-top: 0;
+    }
+
     .navbar-lateral__link {
         width: 3rem;
         height: 3rem;
+        margin: 0;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .navbar-lateral__link.active {
+        width: 3rem;
+        margin: 0 auto;
+    }
+
+    .navbar-lateral__label {
+        display: none;
     }
 
     .navbar-lateral__blob {
@@ -230,4 +301,5 @@ footer.footer {
         margin-bottom: 5rem;
         padding: 1rem;
     }
+
 }

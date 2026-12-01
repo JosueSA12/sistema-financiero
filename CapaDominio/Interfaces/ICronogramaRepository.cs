@@ -9,9 +9,7 @@ namespace CapaDominio.Interfaces
 {
     public interface ICronogramaRepository
     {
-        Task EliminarCuotasAsync(int prestamoId);
-        Task GuardarCuotasAsync(int prestamoId, IEnumerable<CuotaPrestamo> cuotas);
-        Task ReemplazarCuotasAsync(int prestamoId, IEnumerable<CuotaPrestamo> cuotas);
+        Task<bool> GuardarCuotasSiNoExisteAsync(int prestamoId, IEnumerable<CuotaPrestamo> cuotas);
         Task<IEnumerable<CuotaPrestamo>> ObtenerPorPrestamoAsync(int prestamoId);
     }
 }

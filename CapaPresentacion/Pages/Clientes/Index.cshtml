@@ -136,7 +136,20 @@
         background: #fff;
         border-radius: .75rem;
         box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
-        overflow: hidden;
+        max-height: 34rem;
+        overflow: auto;
+        scrollbar-color: #b7c3d6 transparent;
+        scrollbar-width: thin;
+    }
+
+    .tabla-clientes::-webkit-scrollbar {
+        width: .55rem;
+        height: .55rem;
+    }
+
+    .tabla-clientes::-webkit-scrollbar-thumb {
+        background: #b7c3d6;
+        border-radius: 999px;
     }
 
     .tabla-clientes table {
@@ -145,6 +158,9 @@
     }
 
     .tabla-clientes thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
         background: #f8f9fc;
         color: #6c757d;
         font-weight: 600;
@@ -154,6 +170,7 @@
         padding: .9rem 1rem;
         border-bottom: 1px solid #e9ecef;
         white-space: nowrap;
+        box-shadow: inset 0 -1px 0 #e9ecef;
     }
 
     .tabla-clientes tbody td {
@@ -255,14 +272,15 @@
     <!-- ENCABEZADO -->
     <div class="page-header">
         <div>
-            <h2>
-                <i class="bi bi-people-fill text-primary me-2"></i>Gestión de Clientes
-            </h2>
-            <p>Consulta y administra la información de los clientes registrados.</p>
+            <h2>Gestión de clientes</h2>
+            <p>Administra la información de los clientes registrados en el sistema.</p>
         </div>
-        <a asp-page="/Clientes/Create" class="btn btn-primary shadow-sm px-4">
-            <i class="bi bi-person-plus me-2"></i>Registrar Cliente
-        </a>
+        @if (CapaDominio.Entidades.Usuario.PuedeGestionarClientes(Model.UsuarioRol))
+        {
+            <a asp-page="/Clientes/Create" class="btn btn-primary shadow-sm px-4">
+                <i class="bi bi-person-plus me-2"></i>Registrar Cliente
+            </a>
+        }
     </div>
 
     <div class="filtros-bar">
@@ -278,13 +296,14 @@
         <button id="btnLimpiar" class="btn-limpiar">Limpiar</button>
     </div>
 
-    <div class="resultados-info">Mostrando <strong id="contadorVisible">@(Model.Clientes?.Count() ?? 0)</strong> clientes</div>
+    <div id="filtrosActivos" class="filtros-activos" aria-live="polite"></div>
+    <div class="resultados-info">Mostrando <strong id="contadorVisible">@(Model.Clientes?.Count() ?? 0) clientes</strong></div>
 
     <div class="tabla-clientes">
         <table class="table table-hover table-striped align-middle mb-0">
             <thead>
                 <tr>
-                    <th>#</th>
+                    <th>ID cliente</th>
                     <th>Tipo</th>
                     <th>Número</th>
                     <th>Nombre</th>
@@ -299,14 +318,13 @@
             <tbody>
                 @if (Model.Clientes != null && Model.Clientes.Any())
                 {
-                    var idx = 1;
                     foreach (var cliente in Model.Clientes)
                     {
                         <tr class="fila-cliente" data-nombre="@((cliente.ClienteNombres + " " + cliente.ClienteApellidos).ToLower())"
                             data-documento="@cliente.ClienteNumeroDocumento" data-correo="@cliente.ClienteCorreo" data-telefono="@cliente.ClienteTelefono"
                             data-tipodoc="@cliente.ClienteTipoDocumento" data-laboral="@cliente.ClienteCondicionLaboral" data-estado="@(cliente.ClienteEstaActivo ? "1" : "0")">
 
-                            <td>@idx</td>
+                            <td>@cliente.ClienteId</td>
                             <td>
                                 <span class="doc-tipo @(cliente.ClienteTipoDocumento == "DNI" ? "dni" : cliente.ClienteTipoDocumento == "Pasaporte" ? "pasaporte" : "carnet")">@cliente.ClienteTipoDocumento</span>
                             </td>
@@ -354,12 +372,11 @@
                                 </div>
                             </td>
                         </tr>
-                        idx++;
                     }
                 }
                 else
                 {
-                    <tr>
+                    <tr id="filaSinResultados">
                         <td colspan="10">
                             <div class="empty-state">
                                 <i class="bi bi-inbox"></i>
@@ -371,6 +388,11 @@
             </tbody>
         </table>
     </div>
+
+    <nav class="paginacion-clientes" aria-label="Paginación de clientes">
+        <span id="resumenPaginacion" class="text-muted small"></span>
+        <div id="paginacionClientes" class="pagination pagination-sm mb-0"></div>
+    </nav>
 </div>
 
 <form id="formEliminar" method="post" asp-page-handler="Eliminar">
@@ -403,13 +425,47 @@
             const btnLimpiar = document.getElementById('btnLimpiar');
             const filas = document.querySelectorAll('.fila-cliente');
             const contador = document.getElementById('contadorVisible');
+            const filtrosActivos = document.getElementById('filtrosActivos');
+            const paginacion = document.getElementById('paginacionClientes');
+            const resumenPaginacion = document.getElementById('resumenPaginacion');
+            const pageSize = 10;
+            let paginaActual = 1;
 
-            function aplicarFiltros() {
+            function renderPaginacion(total) {
+                const paginas = Math.ceil(total / pageSize);
+                paginacion.innerHTML = '';
+                if (paginas <= 1) {
+                    resumenPaginacion.textContent = '';
+                    return;
+                }
+
+                resumenPaginacion.textContent = `Página ${paginaActual} de ${paginas}`;
+                for (let pagina = 1; pagina <= paginas; pagina++) {
+                    const boton = document.createElement('button');
+                    boton.type = 'button';
+                    boton.className = `page-link ${pagina === paginaActual ? 'active' : ''}`;
+                    boton.textContent = pagina;
+                    boton.setAttribute('aria-label', `Ir a la página ${pagina}`);
+                    boton.addEventListener('click', () => {
+                        paginaActual = pagina;
+                        aplicarFiltros(false);
+                    });
+                    paginacion.appendChild(boton);
+                }
+            }
+
+            function actualizarFiltrosActivos(q, fEstado) {
+                filtrosActivos.innerHTML = '';
+                if (q) filtrosActivos.insertAdjacentHTML('beforeend', `<span class="filtro-chip"><i class="bi bi-search"></i>${q}</span>`);
+                if (fEstado) filtrosActivos.insertAdjacentHTML('beforeend', `<span class="filtro-chip"><i class="bi bi-funnel"></i>${fEstado === '1' ? 'Activo' : 'Inactivo'}</span>`);
+            }
+
+            function aplicarFiltros(resetPagina = true) {
                 const q = (inputBusqueda.value || '').trim().toLowerCase();
                 const fEstado = filtroEstado.value;
-                let visibles = 0;
+                if (resetPagina) paginaActual = 1;
 
-                filas.forEach(fila => {
+                const filasCoincidentes = Array.from(filas).filter(fila => {
                     const nombre = fila.dataset.nombre || '';
                     const documento = fila.dataset.documento || '';
                     const correo = fila.dataset.correo || '';
@@ -418,22 +474,33 @@
 
                     const matchBusqueda = !q || nombre.includes(q) || documento.includes(q) || correo.includes(q) || telefono.includes(q);
                     const matchEstado = !fEstado || estado === fEstado;
-
-                    if (matchBusqueda && matchEstado) {
-                        fila.style.display = '';
-                        visibles++;
-                    } else {
-                        fila.style.display = 'none';
-                    }
+                    return matchBusqueda && matchEstado;
                 });
 
-                contador.textContent = visibles;
-                document.getElementById('filaSinResultados')?.style && (document.getElementById('filaSinResultados').style.display = visibles === 0 ? '' : 'none');
+                const paginas = Math.max(1, Math.ceil(filasCoincidentes.length / pageSize));
+                paginaActual = Math.min(paginaActual, paginas);
+                const inicio = (paginaActual - 1) * pageSize;
+                const fin = inicio + pageSize;
+                filas.forEach(fila => fila.style.display = 'none');
+                filasCoincidentes.slice(inicio, fin).forEach(fila => fila.style.display = '');
+
+                const inicioVisible = filasCoincidentes.length === 0 ? 0 : inicio + 1;
+                const finVisible = Math.min(fin, filasCoincidentes.length);
+                contador.textContent = filasCoincidentes.length === 0
+                    ? '0 clientes'
+                    : `${inicioVisible}–${finVisible} de ${filasCoincidentes.length} clientes`;
+                resumenPaginacion.textContent = filasCoincidentes.length > 0 && paginas === 1
+                    ? `${filasCoincidentes.length} resultado${filasCoincidentes.length === 1 ? '' : 's'}`
+                    : resumenPaginacion.textContent;
+                actualizarFiltrosActivos(q, fEstado);
+                renderPaginacion(filasCoincidentes.length);
+                document.getElementById('filaSinResultados')?.style && (document.getElementById('filaSinResultados').style.display = filasCoincidentes.length === 0 ? '' : 'none');
             }
 
             inputBusqueda && inputBusqueda.addEventListener('input', aplicarFiltros);
             filtroEstado && filtroEstado.addEventListener('change', aplicarFiltros);
             btnLimpiar && btnLimpiar.addEventListener('click', () => { inputBusqueda.value = ''; filtroEstado.value = ''; aplicarFiltros(); });
+            aplicarFiltros();
         })();
     </script>
 }

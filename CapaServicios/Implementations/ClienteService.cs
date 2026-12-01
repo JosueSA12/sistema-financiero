@@ -51,10 +51,10 @@ namespace CapaServicios.Implementations
                 var clienteId = await _clienteRepository.RegistrarClienteAsync(cliente);
                 return (true, "Cliente registrado correctamente", clienteId);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                // CA-07: Error al guardar
-                return (false, $"Error al registrar cliente: {ex.Message}", 0);
+                // CA-07: Error al guardar (V2 - CP14: mensaje claro, sin el detalle técnico)
+                return (false, "No se pudo registrar el cliente. Intente nuevamente.", 0);
             }
         }
 
@@ -96,9 +96,10 @@ namespace CapaServicios.Implementations
                     ? (true, "Cliente modificado correctamente")
                     : (false, "No se pudo modificar el cliente");
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return (false, $"Error al modificar cliente: {ex.Message}");
+                // CA-07: Error al guardar (V2 - CP15: mensaje claro, sin el detalle técnico)
+                return (false, "No se pudo modificar el cliente. Intente nuevamente.");
             }
         }
 
@@ -120,9 +121,9 @@ namespace CapaServicios.Implementations
 
                 return await _clienteRepository.DesactivarClienteAsync(clienteId, usuarioId);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return (false, $"Error al desactivar cliente: {ex.Message}");
+                return (false, "No se pudo desactivar el cliente. Intente nuevamente.");
             }
         }
 

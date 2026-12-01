@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Http;
 using CapaAplicacion.DTOs;
 using CapaAplicacion.Services;
 
@@ -9,11 +8,16 @@ namespace CapaPresentacion.Controllers
     {
         private readonly PrestamoAppService _prestamoAppService;
         private readonly CronogramaAppService _cronogramaAppService;
+        private readonly UsuarioAppService _usuarioAppService;
 
-        public PrestamoController(PrestamoAppService prestamoAppService, CronogramaAppService cronogramaAppService)
+        public PrestamoController(
+            PrestamoAppService prestamoAppService,
+            CronogramaAppService cronogramaAppService,
+            UsuarioAppService usuarioAppService)
         {
             _prestamoAppService = prestamoAppService;
             _cronogramaAppService = cronogramaAppService;
+            _usuarioAppService = usuarioAppService;
         }
 
         // GET: Mostrar formulario de registro
@@ -27,7 +31,7 @@ namespace CapaPresentacion.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Crear(PrestamoCrearDTO dto)
         {
-            var usuarioId = HttpContext.Session.GetInt32("UsuarioId") ?? 0;
+            var usuarioId = await _usuarioAppService.ObtenerAnalistaActivoAsync() ?? 0;
 
             var resultado = await _prestamoAppService.RegistrarAsync(dto, usuarioId);
             if (resultado.Exito)
@@ -42,6 +46,7 @@ namespace CapaPresentacion.Controllers
 
         // POST: Generar cronograma (AJAX)
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> GenerarCronograma(int prestamoId)
         {
             var (exito, mensaje, cronograma) = await _cronogramaAppService.GenerarCronogramaAsync(prestamoId);
