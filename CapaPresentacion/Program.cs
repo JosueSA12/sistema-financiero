@@ -91,4 +91,4 @@ app.MapControllerRoute(
 
 app.MapRazorPages();
 
-app.Run();
+await app.RunAsync(); // V3 - SonarQube S6966: arranque asíncrono
