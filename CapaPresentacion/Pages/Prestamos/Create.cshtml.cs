@@ -27,7 +27,7 @@ public class CreateModel : PageModel
     }
 
     [BindProperty]
-    public PrestamoCrearDTO Prestamo { get; set; } = new();
+    public PrestamoCrearDto Prestamo { get; set; } = new();
 
     [BindProperty]
     public string ClienteDni { get; set; } = string.Empty;

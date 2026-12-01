@@ -25,12 +25,12 @@ public class IndexModel : PageModel
     [BindProperty(SupportsGet = true)]
     public int? PrestamoId { get; set; }
 
-    public IEnumerable<PrestamoDTO> Prestamos { get; private set; } = [];
-    public IEnumerable<PrestamoDTO> PrestamosPendientes => Prestamos
+    public IEnumerable<PrestamoDto> Prestamos { get; private set; } = [];
+    public IEnumerable<PrestamoDto> PrestamosPendientes => Prestamos
         .Where(p => p.PrestamoEstado == CapaDominio.Enums.EstadoPrestamo.Vigente && !p.CronogramaGenerado);
-    public IEnumerable<PrestamoDTO> PrestamosGenerados => Prestamos.Where(p => p.CronogramaGenerado);
-    public PrestamoDTO? PrestamoSeleccionado { get; private set; }
-    public CronogramaDTO? Cronograma { get; private set; }
+    public IEnumerable<PrestamoDto> PrestamosGenerados => Prestamos.Where(p => p.CronogramaGenerado);
+    public PrestamoDto? PrestamoSeleccionado { get; private set; }
+    public CronogramaDto? Cronograma { get; private set; }
     public bool EsAccesoDirecto => PrestamoId.HasValue
         && !CodigoPrestamo.HasValue
         && string.IsNullOrWhiteSpace(Documento);

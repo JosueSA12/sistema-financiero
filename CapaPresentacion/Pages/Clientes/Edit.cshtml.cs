@@ -19,7 +19,7 @@ namespace CapaPresentacion.Pages.Clientes
         }
 
         [BindProperty]
-        public ClienteCrearDTO Cliente { get; set; } = new ClienteCrearDTO();
+        public ClienteCrearDto Cliente { get; set; } = new ClienteCrearDto();
 
         [BindProperty(SupportsGet = true)]
         public int ClienteId { get; set; }
@@ -38,7 +38,7 @@ namespace CapaPresentacion.Pages.Clientes
                 return RedirectToPage(Rutas.ListadoClientes);
             }
 
-            Cliente = new ClienteCrearDTO
+            Cliente = new ClienteCrearDto
             {
                 ClienteTipoDocumento = dto.ClienteTipoDocumento,
                 ClienteNumeroDocumento = dto.ClienteNumeroDocumento,

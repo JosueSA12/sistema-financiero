@@ -16,7 +16,7 @@ public class UsuarioAppService
         => _usuarioRepository.ObtenerAnalistaActivoAsync();
 
     // V2 - CP12: el login valida contra la tabla Usuarios
-    public async Task<UsuarioSesionDTO?> IniciarSesionAsync(string usuarioNombre, string contrasena)
+    public async Task<UsuarioSesionDto?> IniciarSesionAsync(string usuarioNombre, string contrasena)
     {
         if (string.IsNullOrWhiteSpace(usuarioNombre) || string.IsNullOrEmpty(contrasena))
             return null;
@@ -25,7 +25,7 @@ public class UsuarioAppService
         if (usuario == null || !usuario.PuedeIniciarSesion(contrasena))
             return null;
 
-        return new UsuarioSesionDTO
+        return new UsuarioSesionDto
         {
             UsuarioId = usuario.UsuarioId,
             UsuarioNombre = usuario.UsuarioNombre,

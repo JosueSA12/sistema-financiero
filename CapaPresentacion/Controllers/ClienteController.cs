@@ -29,13 +29,13 @@ namespace CapaPresentacion.Controllers
         // =============================================
         public IActionResult Crear()
         {
-            return View(new ClienteCrearDTO());
+            return View(new ClienteCrearDto());
         }
 
         // CA-02: Registrar cliente (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Crear(ClienteCrearDTO dto)
+        public IActionResult Crear(ClienteCrearDto dto)
         {
             // RN-07: Verificar autenticación
             if (HttpContext.Session.ObtenerUsuarioId() == null)
@@ -51,7 +51,7 @@ namespace CapaPresentacion.Controllers
         // =============================================
         // CA-04: Modificar cliente (GET)
         // =============================================
-        // V3 - Eliminar código muerto: antes se armaba un ClienteCrearDTO y un ViewBag
+        // V3 - Eliminar código muerto: antes se armaba un ClienteCrearDto y un ViewBag
         // que nunca se usaban, porque el método siempre redirige a la Razor Page.
         public async Task<IActionResult> Editar(int id)
         {
@@ -68,7 +68,7 @@ namespace CapaPresentacion.Controllers
         // CA-04: Modificar cliente (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Editar(int id, ClienteCrearDTO dto)
+        public IActionResult Editar(int id, ClienteCrearDto dto)
         {
             return Redirect($"/Clientes/Edit/{id}");
         }

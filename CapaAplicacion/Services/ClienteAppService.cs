@@ -21,15 +21,15 @@ namespace CapaAplicacion.Services
         }
 
         // CA-01: Listar clientes activos
-        public async Task<IEnumerable<ClienteDTO>> GetClientesActivosAsync()
+        public async Task<IEnumerable<ClienteDto>> GetClientesActivosAsync()
         {
             var clientes = await _clienteService.GetClientesActivosAsync();
-            return clientes.Select(c => c.ToDTO());
+            return clientes.Select(c => c.ToDto());
         }
 
         // CA-02: Registrar cliente
-        public async Task<(bool Exito, string Mensaje, ClienteDTO? Cliente)> RegistrarClienteAsync(
-            ClienteCrearDTO dto)
+        public async Task<(bool Exito, string Mensaje, ClienteDto? Cliente)> RegistrarClienteAsync(
+            ClienteCrearDto dto)
         {
             // Validar
             var validationResult = await _validator.ValidateAsync(dto);
@@ -45,7 +45,7 @@ namespace CapaAplicacion.Services
             if (resultado.Exito)
             {
                 var clienteCreado = await _clienteService.GetClienteByIdAsync(resultado.ClienteId);
-                return (true, resultado.Mensaje, clienteCreado?.ToDTO());
+                return (true, resultado.Mensaje, clienteCreado?.ToDto());
             }
 
             return (false, resultado.Mensaje, null);
@@ -58,8 +58,8 @@ namespace CapaAplicacion.Services
         }
 
         // CA-04: Modificar cliente
-        public async Task<(bool Exito, string Mensaje, ClienteDTO? Cliente)> ModificarClienteAsync(
-            ClienteCrearDTO dto, int clienteId, int usuarioId)
+        public async Task<(bool Exito, string Mensaje, ClienteDto? Cliente)> ModificarClienteAsync(
+            ClienteCrearDto dto, int clienteId, int usuarioId)
         {
             // Validar
             var validationResult = await _validator.ValidateAsync(dto);
@@ -77,7 +77,7 @@ namespace CapaAplicacion.Services
             if (resultado.Exito)
             {
                 var clienteModificado = await _clienteService.GetClienteByIdAsync(clienteId);
-                return (true, resultado.Mensaje, clienteModificado?.ToDTO());
+                return (true, resultado.Mensaje, clienteModificado?.ToDto());
             }
 
             return (false, resultado.Mensaje, null);
@@ -90,17 +90,17 @@ namespace CapaAplicacion.Services
         }
 
         //Obtener cliente por ID
-        public async Task<ClienteDTO?> GetClienteByIdAsync(int id)
+        public async Task<ClienteDto?> GetClienteByIdAsync(int id)
         {
             var cliente = await _clienteService.GetClienteByIdAsync(id);
-            return cliente?.ToDTO();
+            return cliente?.ToDto();
         }
 
         //Obtener cliente por documento
-        public async Task<ClienteDTO?> GetClienteByDocumentoAsync(string numeroDocumento)
+        public async Task<ClienteDto?> GetClienteByDocumentoAsync(string numeroDocumento)
         {
             var cliente = await _clienteService.GetClienteByDocumentoAsync(numeroDocumento);
-            return cliente?.ToDTO();
+            return cliente?.ToDto();
         }
 
         // RN-06: Verificar préstamos activos

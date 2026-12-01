@@ -5,9 +5,9 @@ namespace CapaAplicacion.Mappers
 {
     public static class ClienteMapper
     {
-        public static ClienteDTO ToDTO(this Cliente cliente)
+        public static ClienteDto ToDto(this Cliente cliente)
         {
-            return new ClienteDTO
+            return new ClienteDto
             {
                 ClienteId = cliente.ClienteId,
                 ClienteTipoDocumento = cliente.ClienteTipoDocumento,
@@ -32,7 +32,7 @@ namespace CapaAplicacion.Mappers
             };
         }
 
-        public static Cliente ToEntity(this ClienteCrearDTO dto)
+        public static Cliente ToEntity(this ClienteCrearDto dto)
         {
             return new Cliente
             {

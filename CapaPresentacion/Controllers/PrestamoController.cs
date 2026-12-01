@@ -29,7 +29,7 @@ namespace CapaPresentacion.Controllers
         // POST: Registrar préstamo
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Crear(PrestamoCrearDTO dto)
+        public async Task<IActionResult> Crear(PrestamoCrearDto dto)
         {
             var usuarioId = await _usuarioAppService.ObtenerAnalistaActivoAsync() ?? 0;
 

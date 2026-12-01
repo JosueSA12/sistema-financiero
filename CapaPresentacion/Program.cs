@@ -48,7 +48,7 @@ builder.Services.AddScoped<CronogramaMapper>();
 builder.Services.AddScoped<PrestamoCrearValidator>();
 
 // Validators
-builder.Services.AddScoped<IValidator<PrestamoCrearDTO>, PrestamoCrearValidator>();
+builder.Services.AddScoped<IValidator<PrestamoCrearDto>, PrestamoCrearValidator>();
 
 // =============================================
 // CONFIGURAR SESSION

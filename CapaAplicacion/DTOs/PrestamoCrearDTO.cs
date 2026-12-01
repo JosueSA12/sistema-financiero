@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CapaAplicacion.DTOs
 {
-    public class PrestamoCrearDTO
+    public class PrestamoCrearDto
     {
         [Range(1, int.MaxValue, ErrorMessage = "El cliente es obligatorio.")]
         public int PrestamoClienteId { get; set; }

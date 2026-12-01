@@ -5,7 +5,7 @@ namespace CapaAplicacion.Mappers
 {
     public class PrestamoMapper
     {
-        public Prestamo ToEntity(PrestamoCrearDTO dto)
+        public Prestamo ToEntity(PrestamoCrearDto dto)
         {
             return new Prestamo
             {
@@ -23,9 +23,9 @@ namespace CapaAplicacion.Mappers
             };
         }
 
-        public PrestamoDTO ToDto(Prestamo entity)
+        public PrestamoDto ToDto(Prestamo entity)
         {
-            return new PrestamoDTO
+            return new PrestamoDto
             {
                 PrestamoId = entity.PrestamoId,
                 PrestamoClienteId = entity.PrestamoClienteId,

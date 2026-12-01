@@ -20,7 +20,7 @@ namespace CapaPresentacion.Pages.Clientes
         }
 
         [BindProperty]
-        public ClienteCrearDTO Cliente { get; set; } = new ClienteCrearDTO();
+        public ClienteCrearDto Cliente { get; set; } = new ClienteCrearDto();
 
         public IActionResult OnGet()
         {

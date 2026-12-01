@@ -5,15 +5,15 @@ namespace CapaAplicacion.Mappers
 {
     public class CronogramaMapper
     {
-        public CronogramaDTO ToDto(Prestamo prestamo, IEnumerable<CuotaPrestamo> cuotas)
+        public CronogramaDto ToDto(Prestamo prestamo, IEnumerable<CuotaPrestamo> cuotas)
         {
-            return new CronogramaDTO
+            return new CronogramaDto
             {
                 CronogramaPrestamoId = prestamo.PrestamoId,
                 CronogramaMonto = prestamo.PrestamoMonto,
                 CronogramaPlazoMeses = prestamo.PrestamoPlazoMeses,
                 CronogramaTea = prestamo.PrestamoTea,
-                CronogramaCuotas = cuotas.Select(c => new CuotaDTO
+                CronogramaCuotas = cuotas.Select(c => new CuotaDto
                 {
                     CuotaNumeroCuota = c.NumeroCuota,
                     CuotaFechaVencimiento = c.FechaVencimiento,

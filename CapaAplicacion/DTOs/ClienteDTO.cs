@@ -2,7 +2,7 @@
 
 namespace CapaAplicacion.DTOs
 {
-    public class ClienteDTO
+    public class ClienteDto
     {
         public int ClienteId { get; set; }
         public string ClienteTipoDocumento { get; set; } = string.Empty;

@@ -21,8 +21,8 @@ public class IndexModel : PageModel
     [BindProperty(SupportsGet = true)]
     public string ClienteDni { get; set; } = string.Empty;
 
-    public ClienteDTO? Cliente { get; set; }
-    public IEnumerable<PrestamoDTO> Prestamos { get; set; } = [];
+    public ClienteDto? Cliente { get; set; }
+    public IEnumerable<PrestamoDto> Prestamos { get; set; } = [];
 
     public async Task<IActionResult> OnGetAsync()
     {

@@ -1,15 +1,15 @@
 ﻿namespace CapaAplicacion.DTOs
 {
-    public class CronogramaDTO
+    public class CronogramaDto
     {
         public int CronogramaPrestamoId { get; set; }
         public decimal CronogramaMonto { get; set; }
         public int CronogramaPlazoMeses { get; set; }
         public decimal CronogramaTea { get; set; }
-        public List<CuotaDTO> CronogramaCuotas { get; set; } = new();
+        public List<CuotaDto> CronogramaCuotas { get; set; } = new();
     }
 
-    public class CuotaDTO
+    public class CuotaDto
     {
         public int CuotaNumeroCuota { get; set; }
         public DateTime CuotaFechaVencimiento { get; set; }

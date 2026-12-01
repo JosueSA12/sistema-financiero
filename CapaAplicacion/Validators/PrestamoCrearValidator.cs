@@ -4,7 +4,7 @@ using FluentValidation;
 
 namespace CapaAplicacion.Validators
 {
-    public class PrestamoCrearValidator : AbstractValidator<PrestamoCrearDTO>
+    public class PrestamoCrearValidator : AbstractValidator<PrestamoCrearDto>
     {
         public PrestamoCrearValidator()
         {

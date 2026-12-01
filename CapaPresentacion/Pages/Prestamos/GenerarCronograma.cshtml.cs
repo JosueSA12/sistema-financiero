@@ -19,8 +19,8 @@ public class GenerarCronogramaModel : PageModel
     }
 
     public int PrestamoId { get; set; }
-    public PrestamoDTO? Prestamo { get; set; }
-    public CronogramaDTO? Cronograma { get; set; }
+    public PrestamoDto? Prestamo { get; set; }
+    public CronogramaDto? Cronograma { get; set; }
 
     public async Task<IActionResult> OnGetAsync(int id)
     {

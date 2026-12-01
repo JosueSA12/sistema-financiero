@@ -2,7 +2,7 @@
 
 namespace CapaAplicacion.DTOs
 {
-    public class PrestamoDTO
+    public class PrestamoDto
     {
         public int PrestamoId { get; set; }
         public int PrestamoClienteId { get; set; }

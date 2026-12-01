@@ -18,7 +18,7 @@ namespace CapaPresentacion.Pages.Clientes
             _clienteAppService = clienteAppService;
         }
 
-        public IEnumerable<ClienteDTO> Clientes { get; set; } = new List<ClienteDTO>();
+        public IEnumerable<ClienteDto> Clientes { get; set; } = new List<ClienteDto>();
         public string? Usuario => HttpContext.Session.GetString(SesionUsuario.ClaveNombre);
 
         public string? UsuarioRol => HttpContext.Session.ObtenerRol();

@@ -5,7 +5,7 @@ using CapaDominio.Entidades;
 
 namespace CapaAplicacion.Validators
 {
-    public class ClienteCrearValidator : AbstractValidator<ClienteCrearDTO>
+    public class ClienteCrearValidator : AbstractValidator<ClienteCrearDto>
     {
         // V3 - Reemplazar condicional por tabla: formato del número según el tipo de documento.
         // V3 - SonarQube S6444: las expresiones regulares ahora tienen un tiempo límite.

@@ -8,7 +8,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CapaAplicacion.DTOs
 {
-    public class ClienteCrearDTO
+    public class ClienteCrearDto
         {
             [Required(ErrorMessage = "El tipo de documento es obligatorio")]
             public string ClienteTipoDocumento { get; set; } = string.Empty;

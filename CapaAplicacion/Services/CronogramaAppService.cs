@@ -19,7 +19,7 @@ namespace CapaAplicacion.Services
             _mapper = mapper;
         }
 
-        public async Task<(bool Exito, string Mensaje, CronogramaDTO? Cronograma)> GenerarCronogramaAsync(int prestamoId)
+        public async Task<(bool Exito, string Mensaje, CronogramaDto? Cronograma)> GenerarCronogramaAsync(int prestamoId)
         {
             var prestamo = await _prestamoService.GetPrestamoByIdAsync(prestamoId);
             if (prestamo == null)
@@ -33,7 +33,7 @@ namespace CapaAplicacion.Services
             return (true, mensaje, dto);
         }
 
-        public async Task<(bool Exito, string Mensaje, CronogramaDTO? Cronograma)> ObtenerCronogramaAsync(int prestamoId)
+        public async Task<(bool Exito, string Mensaje, CronogramaDto? Cronograma)> ObtenerCronogramaAsync(int prestamoId)
         {
             var prestamo = await _prestamoService.GetPrestamoByIdAsync(prestamoId);
             if (prestamo == null)

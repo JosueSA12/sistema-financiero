@@ -1,6 +1,6 @@
 namespace CapaAplicacion.DTOs;
 
-public class UsuarioSesionDTO
+public class UsuarioSesionDto
 {
     public int UsuarioId { get; set; }
     public string UsuarioNombre { get; set; } = string.Empty;

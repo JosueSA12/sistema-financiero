@@ -21,7 +21,7 @@ namespace CapaPresentacion.Pages.Clientes
         [BindProperty(SupportsGet = true)]
         public int Id { get; set; }
 
-        public ClienteDTO? Cliente { get; set; }
+        public ClienteDto? Cliente { get; set; }
 
         public async Task<IActionResult> OnGetAsync(int id)
         {

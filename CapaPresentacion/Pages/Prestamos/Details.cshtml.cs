@@ -16,7 +16,7 @@ public class DetailsModel : PageModel
         _cronogramaAppService = cronogramaAppService;
     }
 
-    public PrestamoDTO? Prestamo { get; set; }
+    public PrestamoDto? Prestamo { get; set; }
     public bool TieneCronograma { get; set; }
 
     public async Task<IActionResult> OnGetAsync(int id)
