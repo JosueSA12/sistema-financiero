@@ -13,10 +13,6 @@ namespace CapaServicios.Implementations
         private readonly IPrestamoRepository _prestamoRepository;
         private readonly IClienteRepository _clienteRepository;
 
-        // RN-04: límites de política crediticia
-        private const decimal MONTO_MIN = 500m;
-        private const decimal MONTO_MAX = 500000m;
-
         public PrestamoService(
             IPrestamoRepository prestamoRepository,
             IClienteRepository clienteRepository)
@@ -53,7 +49,7 @@ namespace CapaServicios.Implementations
 
                 // RN-04: monto dentro de límites
                 if (!ValidarMonto(prestamo.PrestamoMonto))
-                    return (false, $"RN-04: El monto debe estar entre {MONTO_MIN} y {MONTO_MAX}", 0);
+                    return (false, $"RN-04: El monto debe estar entre {PoliticaCrediticia.MontoMinimo} y {PoliticaCrediticia.MontoMaximo}", 0);
 
                 // RN-05: plazo y tasa por tipo de préstamo
                 var (plazoOk, tasaOk, msgRN05) = ValidarPlazoYTasa(prestamo);
@@ -94,8 +90,10 @@ namespace CapaServicios.Implementations
 
         // =============================================
         // VALIDACIONES
+        // V3: los métodos no usan datos de la instancia (SonarQube S2325),
+        // por eso se declaran static. Las reglas viven en el dominio.
         // =============================================
-        public bool ValidarCamposObligatorios(Prestamo p)
+        public static bool ValidarCamposObligatorios(Prestamo p)
         {
             return p.PrestamoClienteId > 0
                 && Enum.IsDefined(typeof(TipoPrestamo), p.PrestamoTipo)
@@ -107,46 +105,20 @@ namespace CapaServicios.Implementations
                 && Enum.IsDefined(typeof(Moneda), p.PrestamoMoneda);
         }
 
-        public bool ValidarMonto(decimal monto)
+        public static bool ValidarMonto(decimal monto) => PoliticaCrediticia.MontoPermitido(monto);
+
+        // V3 - Reemplazar condicional por tabla: los límites están en PoliticaCrediticia
+        public static (bool PlazoOk, bool TasaOk, string Mensaje) ValidarPlazoYTasa(Prestamo p)
         {
-            return monto >= MONTO_MIN && monto <= MONTO_MAX;
-        }
-        
-        public (bool PlazoOk, bool TasaOk, string Mensaje) ValidarPlazoYTasa(Prestamo p)
-        {
-            switch (p.PrestamoTipo)
-            {
-                case TipoPrestamo.Personal:
-                    if (p.PrestamoPlazoMeses < 6 || p.PrestamoPlazoMeses > 60)
-                        return (false, true, "RN-05: Para préstamo personal el plazo debe ser entre 6 y 60 meses");
-                    if (p.PrestamoTea < 0.10m || p.PrestamoTea > 0.80m)
-                        return (true, false, "RN-05: La TEA para préstamo personal debe estar entre 10% y 80%");
-                    break;
+            if (!PoliticaCrediticia.LimitesPorTipo.TryGetValue(p.PrestamoTipo, out var limites))
+                return (false, false, "RN-05: El tipo de préstamo no es válido");
 
-                case TipoPrestamo.Vehicular:
-                    if (p.PrestamoPlazoMeses < 12 || p.PrestamoPlazoMeses > 72)
-                        return (false, true, "RN-05: Para préstamo vehicular el plazo debe ser entre 12 y 72 meses");
-                    if (p.PrestamoTea < 0.08m || p.PrestamoTea > 0.60m)
-                        return (true, false, "RN-05: La TEA para préstamo vehicular debe estar entre 8% y 60%");
-                    break;
+            if (!limites.PlazoPermitido(p.PrestamoPlazoMeses))
+                return (false, true, limites.MensajePlazo);
 
-                case TipoPrestamo.Hipotecario:
-                    if (p.PrestamoPlazoMeses < 60 || p.PrestamoPlazoMeses > 240)
-                        return (false, true, "RN-05: Para préstamo hipotecario el plazo debe ser entre 60 y 240 meses");
-                    if (p.PrestamoTea < 0.06m || p.PrestamoTea > 0.30m)
-                        return (true, false, "RN-05: La TEA para préstamo hipotecario debe estar entre 6% y 30%");
-                    break;
+            if (!limites.TeaPermitida(p.PrestamoTea))
+                return (true, false, limites.MensajeTea);
 
-                case TipoPrestamo.Microempresa:
-                    if (p.PrestamoPlazoMeses < 3 || p.PrestamoPlazoMeses > 48)
-                        return (false, true, "RN-05: Para microempresa el plazo debe ser entre 3 y 48 meses");
-                    if (p.PrestamoTea < 0.15m || p.PrestamoTea >= 1.00m)
-                        return (true, false, "RN-05: La TEA para microempresa debe ser mayor o igual a 15% y menor a 100%");
-                    break;
-
-                default:
-                    return (false, false, "RN-05: El tipo de préstamo no es válido");
-            }
             return (true, true, string.Empty);
         }
     }
