@@ -161,7 +161,7 @@ else if (!modoDirecto && (!string.IsNullOrWhiteSpace(Model.Documento) || Model.C
                 boton.disabled = true;
                 boton.setAttribute('aria-busy', 'true');
                 texto.textContent = 'Generando...';
-                boton.insertAdjacentHTML('afterbegin', '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>');
+                boton.insertAdjacentHTML('afterbegin', '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>');
             });
         });
     </script>

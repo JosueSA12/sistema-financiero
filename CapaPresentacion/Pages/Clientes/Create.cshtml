@@ -168,7 +168,7 @@
 
             <div class="row g-3">
                 <div class="col-lg-3 col-md-6">
-                    <label asp-for="Cliente.ClienteTipoDocumento" class="custom-label">Tipo de documento</label>
+                    <label for="tipoDocumento" class="custom-label">Tipo de documento</label>
                     <select asp-for="Cliente.ClienteTipoDocumento" class="form-select custom-input" id="tipoDocumento">
                         <option value="">-- Seleccionar --</option>
                         <option value="DNI">DNI</option>
@@ -179,7 +179,7 @@
                 </div>
 
                 <div class="col-lg-3 col-md-6">
-                    <label asp-for="Cliente.ClienteNumeroDocumento" class="custom-label">Número de documento</label>
+                    <label for="numeroDocumento" class="custom-label">Número de documento</label>
                     <input asp-for="Cliente.ClienteNumeroDocumento" class="form-control custom-input"
                            id="numeroDocumento" maxlength="20" autocomplete="off" placeholder="Ingrese el número" />
                     <span asp-validation-for="Cliente.ClienteNumeroDocumento" class="text-danger small"></span>

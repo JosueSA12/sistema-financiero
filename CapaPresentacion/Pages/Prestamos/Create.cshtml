@@ -22,11 +22,11 @@
         <div class="card-body">
             <div class="row g-3 align-items-end">
                 <div class="col-lg-5">
-                    <label asp-for="ClienteDni" class="form-label">DNI del cliente <span class="text-danger">*</span></label>
+                    <label for="clienteDni" class="form-label">DNI del cliente <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
                         <input asp-for="ClienteDni" id="clienteDni" class="form-control" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="Ingrese 8 dígitos" />
-                        <span id="clienteSpinner" class="input-group-text d-none" aria-label="Consultando cliente"><span class="spinner-border spinner-border-sm text-primary" role="status"></span></span>
+                        <span id="clienteSpinner" class="input-group-text d-none" aria-label="Consultando cliente"><output class="spinner-border spinner-border-sm text-primary"></output></span>
                         <button type="button" id="cambiarCliente" class="btn btn-outline-secondary d-none" title="Cambiar cliente"><i class="bi bi-pencil"></i></button>
                     </div>
                     <input asp-for="Prestamo.PrestamoClienteId" id="clienteId" type="hidden" />
@@ -36,7 +36,7 @@
                 <div class="col-lg-7">
                     <div id="clienteEstado" class="client-panel" aria-live="polite">
                         <div class="client-panel__empty"><i class="bi bi-person-check me-2"></i>Los datos del cliente aparecerán aquí.</div>
-                        <div id="clienteCargando" class="d-none"><span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>Consultando cliente...</div>
+                        <div id="clienteCargando" class="d-none"><output class="spinner-border spinner-border-sm text-primary me-2"></output>Consultando cliente...</div>
                         <div id="clienteDatos" class="row g-2 d-none">
                             <div class="col-md-4"><small class="text-muted d-block">Nombre completo</small><span id="clienteNombre" class="fw-semibold"></span></div>
                             <div class="col-md-4"><small class="text-muted d-block">Teléfono</small><span id="clienteTelefono"></span></div>
